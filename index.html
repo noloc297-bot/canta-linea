@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#ffc31f">
+<title>Canta Línea</title>
+<meta name="description" content="Gira la ruleta, escucha la canción, acierta y completa una línea de tu cuadrícula.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23141210'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23e5322d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#ffc31f;--ink:#141210;--card:#fff;--soft:#fff0c2;--c0:#0d8a5f;--c1:#e5322d;--c2:#1b63e8;--c3:#ff86bd;--c4:#141210}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.45 Outfit,system-ui,sans-serif;min-height:100dvh;overflow-x:clip;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Bagel Fat One",Outfit,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(46px,14vw,76px)}h2{font-size:26px}
+p{margin:0}
+main{max-width:1040px;margin:auto}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+.btn{min-height:52px;padding:10px 22px;border-radius:16px;background:var(--ink);color:#fff;font-weight:800;font-size:18px;width:100%}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn.sm{min-height:44px;font-size:16px;width:auto;padding:6px 16px;border-radius:12px}
+.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.4;transform:none;cursor:default}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+input,select{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:8px 14px;font-size:18px}
+label{display:block;font-weight:600}
+label>input,label>select{margin-top:4px;font-weight:400}
+.card{background:var(--card);border-radius:24px;padding:18px}
+.stack{display:grid;gap:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.note{font-size:15px}.bad{background:var(--c1);color:#fff;border-radius:14px;padding:10px 14px;font-weight:600}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+
+/* inicio */
+#home{display:grid;gap:22px;align-items:center;max-width:920px;margin:auto}
+#home .disc{width:min(62vw,260px);margin:6px auto 0;display:block}
+@media(min-width:760px){#home{grid-template-columns:1fr 1fr;min-height:86dvh}#home .disc{width:100%;margin:0}}
+
+/* sala */
+#top{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#top .big{font-size:22px;flex:1}
+#code{letter-spacing:.08em}
+#qr{background:#fff;border-radius:18px;padding:12px;width:min(100%,280px);margin:auto}
+#qr svg{display:block;width:100%;height:auto}
+.codebig{font-size:52px;text-align:center;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;min-width:48px;padding:6px 14px;border-radius:12px;background:var(--soft);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.people{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.people li{background:var(--soft);border-radius:12px;padding:8px 14px;font-weight:600;overflow-wrap:anywhere}
+.people li.off{opacity:.45}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bottom:6px}
+@media(min-width:820px){#lobby{grid-template-columns:330px 1fr;align-items:start}#game{grid-template-columns:minmax(0,1fr) minmax(0,420px);align-items:start}}
+.cols{display:grid;gap:14px}
+
+/* ruleta */
+#stage{background:var(--ink);color:#fff;border-radius:28px;padding:18px;display:grid;gap:14px;justify-items:center;text-align:center}
+#stage>*{width:100%}
+#wheelbox{position:relative;width:min(100%,300px)}
+#wheelbox svg{display:block;width:100%}
+#rotor{transform-origin:0 0}
+#deck{position:relative;width:min(100%,330px);aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:#000}
+#deck iframe,#ytbox{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cover{position:absolute;inset:0;background:var(--c1);display:grid;place-items:center;pointer-events:none}
+#cover svg{height:92%}
+.spin{animation:sp 2.4s linear infinite;transform-origin:0 0}@keyframes sp{to{transform:rotate(360deg)}}
+.tag{display:inline-block;border-radius:12px;padding:6px 16px;font-weight:800;font-size:20px;width:auto!important}
+#bar{height:12px;border-radius:9px;background:#3b3834;overflow:hidden}#bar i{display:block;height:100%;width:100%;background:var(--bg);transform-origin:0 0}
+#stage .btn{background:var(--bg);color:var(--ink)}#stage .btn.alt{background:#3b3834;color:#fff}
+#stage input{color:var(--ink);text-align:center}
+#stage .chips{justify-content:center}#stage .chips button{background:#3b3834;color:#fff}#stage .chips button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+#song .big{font-size:30px;overflow-wrap:anywhere}
+.k0{background:var(--c0);color:#fff}.k1{background:var(--c1);color:#fff}.k2{background:var(--c2);color:#fff}.k3{background:var(--c3);color:var(--ink)}.k4{background:var(--c4);color:#fff}
+#stage .k4{box-shadow:0 0 0 2px #fff}
+
+/* cuadrícula */
+.board{display:grid;gap:6px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+.cell{position:relative;aspect-ratio:1;border-radius:12px;display:grid;place-content:center;justify-items:center;gap:2px;font-weight:800;font-size:clamp(12px,3.4vw,15px);line-height:1;padding:2px}
+.cell svg{width:42%;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.cell.x::after{content:"";position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle,var(--bg) 0 13%,var(--ink) 14% 17%,var(--bg) 18% 34%,#141210 35% 47%,transparent 48%);filter:drop-shadow(0 2px 0 #0006)}
+.cell.x{opacity:1}.cell.x>*{opacity:.35}
+.cell.win{box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--ink)}
+.cell.can{animation:pu .8s ease-in-out infinite alternate;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink);z-index:1}@keyframes pu{to{transform:scale(1.06)}}
+.dim .cell:not(.can){opacity:.4}
+.mini{width:84px;gap:2px;flex:none}.mini .cell{border-radius:3px;font-size:0}.mini .cell svg{display:none}.mini .cell.win{box-shadow:0 0 0 2px var(--ink)}.mini .cell.x::after{border-radius:3px;background:var(--ink);inset:22%;border:2px solid var(--bg);border-radius:50%}
+.pl{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:2px solid var(--soft)}.pl:first-child{border:0}
+.pl b{overflow-wrap:anywhere}.pl.off{opacity:.5}
+.ans{font-size:15px;overflow-wrap:anywhere}
+.v{border-radius:12px;min-width:48px;min-height:44px;font-weight:800;padding:0 10px}.v.y{background:var(--c0);color:#fff}.v.n{background:var(--soft)}
+#winbox{background:var(--c1);color:#fff;border-radius:28px;padding:26px 18px;text-align:center}
+#winbox .big{font-size:clamp(38px,11vw,60px);overflow-wrap:anywhere}
+dialog{border:0;border-radius:24px;padding:20px;width:min(92vw,380px);color:var(--ink)}dialog::backdrop{background:#000a}
+ul.mine{list-style:none;margin:0;padding:0}ul.mine li{display:flex;gap:8px;align-items:center;border-top:2px solid var(--soft);padding:6px 0}
+#net{position:sticky;top:6px;z-index:9;margin-bottom:10px}
+summary{font-weight:800;min-height:44px;display:flex;align-items:center;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<p id="net" class="bad" role="status" hidden></p>
+
+<section id="home">
+  <svg class="disc" viewBox="-100 -100 200 200" role="img" aria-label="Disco de vinilo con los cinco colores de la ruleta"><circle r="98" fill="#141210"/><g fill="none" stroke="#3b3834" stroke-width="1.2"><circle r="90"/><circle r="83"/><circle r="76"/><circle r="69"/></g><path d="M-70-58A91 91 0 0 1-22-88L-12-56A58 58 0 0 0-44-38Z" fill="#fff" opacity=".13"/><g id="homewheel"></g><circle r="13" fill="#ffc31f"/><circle r="4" fill="#141210"/></svg>
+  <div class="stack">
+    <h1>Canta Línea</h1>
+    <p>Gira la ruleta, escucha la canción y acierta lo que toque. Cada acierto rellena un cuadro. Gana quien haga línea.</p>
+    <button class="btn" id="bResume" hidden></button>
+    <label>Tu nombre<input id="name" maxlength="16" autocomplete="nickname" placeholder="Nico"></label>
+    <button class="btn" id="bHost">Soy anfitrión: crear sala</button>
+    <div class="card stack">
+      <label>Código de la sala<input id="join" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDE"></label>
+      <button class="btn" id="bJoin">Soy participante: entrar</button>
+      <p class="note">También puedes escanear el QR del anfitrión con la cámara del móvil.</p>
+    </div>
+    <p id="homeErr" class="bad" role="alert" hidden></p>
+  </div>
+</section>
+
+<section id="room" hidden>
+  <div id="top"><span class="big">Sala <span id="code"></span></span><button class="btn sm alt" id="bInv">Invitar</button><button class="btn sm alt" id="bExit">Salir</button></div>
+
+  <div id="lobby" class="cols">
+    <div class="card stack" id="qrcard"></div>
+    <div class="stack">
+      <div class="card stack"><h2>Jugadores</h2><ul class="people" id="people"></ul><p id="waitmsg"></p></div>
+      <div class="card stack" id="cfg" hidden>
+        <h2>La partida</h2>
+        <fieldset><legend>Cuadrícula</legend><div class="chips" data-k="n"><button data-v="3">3×3 rápida</button><button data-v="4">4×4</button><button data-v="5">5×5 larga</button></div></fieldset>
+        <fieldset><legend>Suena durante</legend><div class="chips" data-k="secs"><button data-v="8">8 s</button><button data-v="15">15 s</button><button data-v="25">25 s</button><button data-v="40">40 s</button></div></fieldset>
+        <fieldset><legend>Tiempo para responder</legend><div class="chips" data-k="ans"><button data-v="15">15 s</button><button data-v="30">30 s</button><button data-v="60">60 s</button></div></fieldset>
+        <fieldset><legend>Música</legend><div class="chips" data-k="lang"><button data-v="">Toda</button><button data-v="es">En español</button><button data-v="en">En inglés</button><button data-v="mine">Solo mis canciones</button></div></fieldset>
+        <fieldset><legend>Épocas</legend><div class="chips" id="decs"></div></fieldset>
+        <fieldset><legend>¿Tú también juegas?</legend><div class="chips" data-k="plays"><button data-v="1">Sí, juego</button><button data-v="0">No, solo dirijo</button></div></fieldset>
+        <p id="count" class="note"></p>
+        <p class="note">La música suena solo en este dispositivo: sube el volumen.</p>
+        <button class="btn" id="bStart">Empezar partida</button>
+        <details><summary>Añadir mis canciones</summary>
+          <div class="stack">
+            <label>Enlace de YouTube<input id="mUrl" inputmode="url" autocomplete="off"></label>
+            <label>Canción<input id="mT" autocomplete="off"></label>
+            <label>Autor<input id="mA" autocomplete="off"></label>
+            <label>Año<input id="mY" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+            <button class="btn alt" id="bAdd" style="background:var(--soft)">Añadir canción</button>
+            <p id="mErr" class="note" role="alert"></p>
+            <ul class="mine" id="mine"></ul>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <div id="game" class="cols" hidden>
+    <div class="stack">
+      <div id="winbox" hidden></div>
+      <div id="stage">
+        <p id="roundn"></p>
+        <div id="wheelbox"><svg viewBox="-104 -112 208 216" role="img" aria-label="Ruleta"><circle r="102" fill="#ffc31f"/><g id="rotor"></g><circle r="20" fill="#ffc31f"/><circle r="6" fill="#141210"/><path d="M-13-111H13L0-84Z" fill="#fff" stroke="#141210" stroke-width="3" stroke-linejoin="round"/></svg></div>
+        <div id="deck" hidden><div id="ytbox"></div><div id="cover"><svg viewBox="-100 -100 200 200"><g id="vinyl"><circle r="96" fill="#141210"/><g fill="none" stroke="#3b3834" stroke-width="1.5"><circle r="86"/><circle r="74"/><circle r="62"/><circle r="50"/></g><path d="M-68-56A88 88 0 0 1-20-86L-12-52A54 54 0 0 0-42-35Z" fill="#fff" opacity=".16"/><circle r="32" fill="#ffc31f"/><path d="M-5-14V9M-5-14L12-19V4" stroke="#141210" stroke-width="5" fill="none"/><circle cx="-10" cy="10" r="6" fill="#141210"/><circle cx="7" cy="5" r="6" fill="#141210"/></g></svg></div></div>
+        <div id="song" hidden></div>
+        <p id="msg" class="big" style="font-size:26px" role="status"></p>
+        <div id="bar" hidden><i></i></div>
+        <div id="answer" class="stack" hidden></div>
+        <div id="ctl" class="stack" hidden></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card stack" id="myCard"><div><h2>Tu cuadrícula</h2><p id="need"></p></div><div class="board" id="my"></div></div>
+      <div class="card"><h2>Jugadores</h2><div id="all"></div></div>
+    </div>
+  </div>
+</section>
+<dialog id="dlg"><div class="stack"><div id="dlgqr" class="stack"></div><button class="btn" id="dlgx">Cerrar</button></div></dialog>
+<dialog id="dlgOut"><div class="stack"><h2>¿Salir de la sala?</h2><p id="outmsg"></p><button class="btn" id="outY">Salir</button><button class="btn alt" id="outN" style="background:var(--soft)">Seguir aquí</button></div></dialog>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="songs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
