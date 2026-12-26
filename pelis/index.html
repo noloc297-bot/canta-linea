@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#c4231f">
+<title>Último Fotograma</title>
+<link rel="preconnect" href="https://i.ytimg.com">
+<meta name="description" content="Adivina la película antes que nadie. Cada pocas rondas, el último se va fuera.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141210'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23ffc31f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Outfit:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#c4231f;--ink:#141210;--card:#fff;--soft:#fdeedd;--hi:#ffc31f;--ok:#0d8a5f;--no:#c4231f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.45 Outfit,system-ui,sans-serif;min-height:100dvh;overflow-x:clip;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Bagel Fat One",Outfit,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(46px,14vw,76px);color:var(--hi)}h2{font-size:26px}
+p{margin:0}
+main{max-width:1040px;margin:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+.btn{min-height:52px;padding:10px 22px;border-radius:16px;background:var(--ink);color:#fff;font-weight:800;font-size:18px;width:100%}
+.btn.alt{background:#fff;color:var(--ink)}.btn.soft{background:var(--soft);color:var(--ink)}
+.btn.sm{min-height:44px;font-size:16px;width:auto;padding:6px 16px;border-radius:12px}
+.btn:active{transform:translateY(2px)}.btn:disabled{opacity:.4;transform:none;cursor:default}
+:focus-visible{outline:3px solid #1b63e8;outline-offset:2px}
+input{width:100%;min-height:52px;border:2px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);padding:8px 14px;font-size:18px}
+label{display:block;font-weight:600}label>input{margin-top:4px;font-weight:400}
+.card{background:var(--card);border-radius:24px;padding:18px}
+.stack{display:grid;gap:14px}
+.note{font-size:15px}.bad{background:var(--ink);color:#fff;border-radius:14px;padding:10px 14px;font-weight:600}
+.cols{display:grid;gap:14px}
+#home{display:grid;gap:22px;align-items:center;max-width:920px;margin:auto}
+#home .lead{color:#fff;font-size:18px}
+#home .film{width:min(70vw,300px);margin:6px auto 0;display:block}
+#top{display:flex;gap:10px;align-items:center;margin-bottom:12px;color:#fff}
+#top .big{font-size:22px;flex:1}#code{letter-spacing:.08em}
+#qr{background:#fff;padding:12px;width:min(100%,280px);margin:auto}#qr svg{display:block;width:100%;height:auto}
+.codebig{font-size:52px;text-align:center;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;min-width:48px;padding:6px 14px;border-radius:12px;background:var(--soft);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:600;padding:0;margin-bottom:6px}
+.people{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.people li{background:var(--soft);border-radius:12px;padding:8px 14px;font-weight:600;overflow-wrap:anywhere}.people li.off{opacity:.45}
+#stage{background:var(--ink);color:#fff;border-radius:28px;padding:18px;display:grid;gap:14px;text-align:center;align-content:start}
+#where{color:var(--hi);font-weight:600}
+#deck{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+#deck iframe,#ytbox{position:absolute;inset:0;width:100%;height:100%;border:0}
+#pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cover{position:absolute;inset:0;background:var(--bg);display:grid;place-items:center;pointer-events:none;font-weight:600;font-size:18px}
+#cover svg{height:min(92%,250px)}
+.spin{animation:sp 2.4s linear infinite;transform-origin:0 0}@keyframes sp{to{transform:rotate(360deg)}}
+#bar{height:12px;border-radius:9px;background:#3b3834;overflow:hidden}#bar i{display:block;height:100%;width:100%;background:var(--hi);transform-origin:0 0}
+#stage .btn{background:var(--hi);color:var(--ink)}#stage .btn.alt{background:#3b3834;color:#fff}
+#stage input{text-align:center}
+#song .big{font-size:32px;overflow-wrap:anywhere;color:var(--hi)}
+#msg{font-size:26px;overflow-wrap:anywhere}
+.pl{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:2px solid var(--soft)}.pl:first-child{border:0}
+.pl .pos{font-family:"Bagel Fat One",Outfit;font-size:22px;width:30px;text-align:center;flex:none}
+.pl .who{flex:1}.pl b{overflow-wrap:anywhere}.pl .pts{font-weight:800;font-size:18px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl.out{opacity:.5}.pl.risk{background:var(--soft);margin:0 -10px;padding:10px;border-radius:14px;border-color:transparent}
+.sub{font-size:15px;overflow-wrap:anywhere}
+.v{border-radius:12px;min-width:52px;min-height:44px;font-weight:800;padding:0 10px;display:grid;place-items:center;flex:none}.v.y{background:var(--ok);color:#fff}.v.n{background:var(--soft)}
+#final{background:var(--hi);border-radius:28px;padding:26px 18px;text-align:center}
+#final .big{font-size:clamp(38px,11vw,60px);overflow-wrap:anywhere}
+#net{position:sticky;top:6px;z-index:9;margin-bottom:10px}
+dialog{border:0;border-radius:24px;padding:20px;width:min(92vw,380px);color:var(--ink)}dialog::backdrop{background:#000a}
+@media(min-width:760px){#home{grid-template-columns:1fr 1fr;min-height:86dvh}#home .film{width:100%;margin:0}}
+@media(min-width:820px){#lobby{grid-template-columns:330px 1fr;align-items:start}#game{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main>
+<p id="net" class="bad" role="status" hidden></p>
+<section id="home">
+  <svg class="film" viewBox="0 0 300 230" role="img" aria-label="Tira de película con un signo de interrogación"><rect width="300" height="230" rx="18" fill="#141210"/><g fill="#c4231f"><rect x="16" y="12" width="26" height="20" rx="5"/><rect x="64" y="12" width="26" height="20" rx="5"/><rect x="112" y="12" width="26" height="20" rx="5"/><rect x="160" y="12" width="26" height="20" rx="5"/><rect x="208" y="12" width="26" height="20" rx="5"/><rect x="256" y="12" width="26" height="20" rx="5"/><rect x="16" y="198" width="26" height="20" rx="5"/><rect x="64" y="198" width="26" height="20" rx="5"/><rect x="112" y="198" width="26" height="20" rx="5"/><rect x="160" y="198" width="26" height="20" rx="5"/><rect x="208" y="198" width="26" height="20" rx="5"/><rect x="256" y="198" width="26" height="20" rx="5"/></g><rect x="16" y="44" width="268" height="142" rx="10" fill="#ffc31f"/><text x="150" y="160" text-anchor="middle" font-family="Bagel Fat One,Outfit,sans-serif" font-size="128" fill="#141210">?</text></svg>
+  <div class="stack">
+    <h1>Último Fotograma</h1>
+    <p class="lead">Adivina la película antes que nadie. Cuanto más rápido, más puntos. Y cada pocas rondas, el último se va fuera.</p>
+    <button class="btn alt" id="bResume" hidden></button>
+    <div class="card stack">
+      <label>Tu nombre<input id="name" maxlength="16" autocomplete="nickname"></label>
+      <button class="btn" id="bHost">Soy anfitrión: crear sala</button>
+      <label>Código de la sala<input id="join" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCDE"></label>
+      <button class="btn soft" id="bJoin">Soy participante: entrar</button>
+    </div>
+    <p id="homeErr" class="bad" role="alert" hidden></p>
+  </div>
+</section>
+
+<section id="room" hidden>
+  <div id="top"><span class="big">Sala <span id="code"></span></span><button class="btn sm alt" id="bInv">Invitar</button><button class="btn sm alt" id="bExit">Salir</button></div>
+  <div id="lobby" class="cols">
+    <div class="card stack" id="qrcard"></div>
+    <div class="stack">
+      <div class="card stack"><h2>Jugadores</h2><ul class="people" id="people"></ul><p id="waitmsg"></p></div>
+      <div class="card stack" id="cfg" hidden>
+        <h2>La partida</h2>
+        <fieldset><legend>¿Qué adivináis?</legend><div class="chips" data-k="mode"><button data-v="cine">Películas</button><button data-v="songs">Canciones</button></div></fieldset>
+        <fieldset data-if="cine"><legend>Pista</legend><div class="chips" data-k="clue"><button data-v="mix">Mezcla</button><button data-v="music">Banda sonora</button><button data-v="img">Fotograma</button></div></fieldset>
+        <fieldset data-if="songs"><legend>Idioma</legend><div class="chips" data-k="lang"><button data-v="">Todas</button><button data-v="es">En español</button><button data-v="en">En inglés</button></div></fieldset>
+        <fieldset><legend>Tiempo para responder</legend><div class="chips" data-k="secs"><button data-v="15">15 s</button><button data-v="25">25 s</button><button data-v="40">40 s</button></div></fieldset>
+        <fieldset><legend>Rondas hasta la primera eliminación</legend><div class="chips" data-k="first"><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div></fieldset>
+        <fieldset><legend>Rondas entre las siguientes</legend><div class="chips" data-k="next"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></fieldset>
+        <fieldset><legend>Épocas</legend><div class="chips" id="decs"></div></fieldset>
+        <fieldset><legend>¿Tú también juegas?</legend><div class="chips" data-k="plays"><button data-v="1">Sí, juego</button><button data-v="0">No, solo dirijo</button></div></fieldset>
+        <p id="count" class="note"></p>
+        <p class="note">La música suena solo en este dispositivo: sube el volumen. Las imágenes salen en todos.</p>
+        <button class="btn" id="bStart">Empezar partida</button>
+      </div>
+    </div>
+  </div>
+  <div id="game" class="cols" hidden>
+    <div class="stack">
+      <div id="final" hidden></div>
+      <div id="stage">
+        <p id="where"></p>
+        <div id="deck"><div id="ytbox"></div><img id="pic" alt="Fotograma de la película" hidden><div id="cover"><svg id="disc" viewBox="-100 -100 200 200" aria-hidden="true"><g id="vinyl"><circle r="96" fill="#141210"/><g fill="none" stroke="#3b3834" stroke-width="1.5"><circle r="86"/><circle r="74"/><circle r="62"/><circle r="50"/></g><path d="M-68-56A88 88 0 0 1-20-86L-12-52A54 54 0 0 0-42-35Z" fill="#fff" opacity=".16"/><circle r="32" fill="#ffc31f"/><path d="M-5-14V9M-5-14L12-19V4" stroke="#141210" stroke-width="5" fill="none"/><circle cx="-10" cy="10" r="6" fill="#141210"/><circle cx="7" cy="5" r="6" fill="#141210"/></g></svg><span id="covmsg" style="color:#fff"></span></div></div>
+        <div id="song" hidden></div>
+        <p id="msg" class="big" role="status"></p>
+        <div id="bar" hidden><i></i></div>
+        <div id="answer" class="stack" hidden><input id="aIn" maxlength="80" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" id="aOk">Responder</button></div>
+        <div id="ctl" class="stack" hidden></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card" id="roundCard" hidden><h2>Esta ronda</h2><div id="rlist"></div></div>
+      <div class="card"><h2>Clasificación</h2><div id="all"></div></div>
+    </div>
+  </div>
+</section>
+<dialog id="dlg"><div class="stack"><div id="dlgqr" class="stack"></div><button class="btn" id="dlgx">Cerrar</button></div></dialog>
+<dialog id="dlgOut"><div class="stack"><h2>¿Salir de la sala?</h2><p id="outmsg"></p><button class="btn" id="outY">Salir</button><button class="btn soft" id="outN">Seguir aquí</button></div></dialog>
+</main>
+<script src="../net.js?v=6"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js"></script>
+<script src="../songs.js?v=6"></script>
+<script src="../films.js?v=6"></script>
+<script src="../scores.js?v=6"></script>
+<script src="lista.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
