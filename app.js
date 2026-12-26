@@ -1,6 +1,8 @@
 "use strict";
 // Una canción por línea: id de YouTube | título | autores separados por ; | año de primera publicación | idioma
 const SONGS=DATA.split("\n").map(l=>{const[id,t,a,y,l2]=l.split("|");return{id,t,a:a.split(";"),y:+y,l:l2}});
+// t: título de la peli, alt: otros nombres, f: canción, dir: dirección, a: todos los nombres que valen como autor
+const FILMS=FILMDATA.split("\n").map(l=>{const[id,t,f,d,a,y]=l.split("|"),T=t.split(";"),D=d.split(";"),A=a.split(";");return{id,t:T[0],alt:T,f,dir:D,by:A,a:[...D,...A],y:+y}});
 
 /* ---------- utilidades ---------- */
 const $=i=>document.getElementById(i);
@@ -36,7 +38,7 @@ function variants(b,n){const ps=[],r=[...Array(n).keys()];const go=(p)=>{if(p.le
 const doneLines=(p,n)=>LINES[n].filter(l=>l.every(i=>p.fill[i]));
 
 /* ---------- corregir respuestas ---------- */
-const plain=s=>String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/&/g," y ").replace(/['’`´.]/g,"");
+const plain=s=>String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/&/g," y ").replace(/['’`´.]/g,"");
 const norm=s=>{const a=plain(s).replace(/[^\p{L}\p{N}]+/gu," ").trim().split(" ");const b=a.filter(w=>!["the","el","la","los","las","a","un","una","y","and"].includes(w));return(b.length?b:a).join("")};
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
 const near=(a,b)=>a&&b&&(a===b||lev(a,b)<=Math.floor(Math.max(a.length,b.length)/5));
@@ -45,8 +47,8 @@ function judge(cat,ans,s){ans=String(ans??"").trim();if(!ans)return false;
  if(cat===3)return /^\d{4}$/.test(ans)&&Math.abs(+ans-s.y)<=3;
  if(cat===4)return +ans===s.y;
  const g=norm(ans);if(!g)return false;
- if(cat===1)return s.a.some(x=>{const n=norm(x);if(near(g,n)||(n.length>=4&&g.includes(n)))return true;const w=plain(x).split(/\s+/),z=w[w.length-1];return w.length===2&&z.length>=5&&near(norm(ans),norm(z))});
- const opts=[s.t,s.t.replace(/[([].*?[)\]]/g," "),...[...s.t.matchAll(/[([](.*?)[)\]]/g)].map(m=>m[1])].map(norm).filter(x=>x.length>1);
+ if(cat===1)return s.a.some(x=>{const n=norm(x);if(near(g,n)||(n.length>=4&&g.includes(n)))return true;const w=plain(x).split(/\s+/),z=w[w.length-1];return(w.length===2||s.f)&&z.length>=5&&near(norm(ans),norm(z))});
+ const opts=[s.t,...(s.alt||[]),s.t.replace(/[([].*?[)\]]/g," "),...[...s.t.matchAll(/[([](.*?)[)\]]/g)].map(m=>m[1])].map(norm).filter(x=>x.length>1);
  return opts.some(x=>near(g,x)||(x.length>=5&&g.includes(x)))}
 
 /* ---------- ruleta: 10 sectores, dos por categoría ---------- */
@@ -59,14 +61,14 @@ let role=null,S=null,V=null,me=null,localEnd=0,myDraft="",myFinal=false,ansKey="
 const DEF={n:4,secs:15,ans:30,lang:"",plays:1,decs:[1960,1970,1980,1990,2000,2010,2020]};
 let mine=store.get("mine",[]),used=store.get("used",[]),bad=new Set(store.get("bad",[]));
 const pid=(()=>{let p=store.get("pid","");if(!p){p=Math.random().toString(36).slice(2,12);store.set("pid",p)}return p})();
-const pool=()=>{const c=S.cfg;const m=mine.map(x=>({...x,mine:1}));return(c.lang==="mine"?m:[...SONGS.filter(s=>!c.lang||s.l===c.lang),...m]).filter(s=>s.mine||c.decs.includes(Math.floor(s.y/10)*10))};
+const pool=()=>{const c=S.cfg;const m=mine.map(x=>({...x,mine:1}));if(c.lang==="film")return FILMS.filter(s=>c.decs.includes(Math.floor(s.y/10)*10));return(c.lang==="mine"?m:[...SONGS.filter(s=>!c.lang||s.l===c.lang),...m]).filter(s=>s.mine||c.decs.includes(Math.floor(s.y/10)*10))};
 
 /* ---------- ANFITRIÓN ---------- */
 let peer=null,conns=new Map(),cur=null,saveT=0;
 function newRoom(code){return{code,phase:"lobby",cfg:{...DEF,...store.get("cfg",{})},players:[],round:0,cat:0,rot:0,end:0,winners:[],at:Date.now()}}
 function view(){const rev=S.phase==="reveal"||S.phase==="end";
- return{t:"state",code:S.code,phase:S.phase,cfg:{n:S.cfg.n,secs:S.cfg.secs,ans:S.cfg.ans},round:S.round,cat:S.cat,rot:S.rot,left:S.end?Math.max(0,S.end-Date.now()):0,total:S.phase==="playing"?S.cfg.secs*1000:S.cfg.ans*1000,live:S.live||0,take:S.take||0,
- song:rev&&cur?{id:cur.id,t:cur.t,a:cur.a,y:cur.y}:null,winners:S.winners,
+ return{t:"state",code:S.code,phase:S.phase,cfg:{n:S.cfg.n,secs:S.cfg.secs,ans:S.cfg.ans},round:S.round,cat:S.cat,rot:S.rot,left:S.end?Math.max(0,S.end-Date.now()):0,total:S.phase==="playing"?S.cfg.secs*1000:S.cfg.ans*1000,live:S.live||0,take:S.take||0,film:S.cfg.lang==="film",
+ song:rev&&cur?{id:cur.id,t:cur.t,a:cur.a,y:cur.y,f:cur.f,dir:cur.dir,by:cur.by}:null,winners:S.winners,
  players:S.players.map(p=>({id:p.id,name:p.name,on:p.on,board:p.board,fill:p.fill,fin:p.fin,ok:rev?p.ok:null,pick:rev?p.pick:null,ans:rev?p.ans:null}))}}
 function pub(){const v=view();for(const c of conns.values())if(c.open)try{c.send(v)}catch{}
  S.at=Date.now();store.set("room",{S,cur});take(v)}
@@ -89,8 +91,8 @@ function pickSong(){let a=pool().filter(s=>!bad.has(s.id));if(!a.length)return n
  const s=b[rnd(b.length)];used.push(s.id);store.set("used",used);return s}
 let fails=0;
 function playNew(){cur=pickSong();if(!cur){note("No quedan canciones con esos filtros. Cambia la música o las épocas.");return}
- S.phase="playing";S.live=0;S.end=0;S.take=(S.take||0)+1;S.players.forEach(p=>{p.ans="";p.fin=false});S.from=25+rnd(40);pub();yt.play(cur.id,S.from)}
-function songBad(code){bad.add(cur.id);store.set("bad",[...bad]);if(++fails>7){fails=0;for(const s of SONGS)bad.delete(s.id);store.set("bad",[]);S.phase="ready";pub();note(code===153||location.protocol==="file:"?"YouTube no reproduce vídeos en un archivo abierto desde el móvil o el ordenador. Publica la app en una web (mira el aviso de la sala).":"YouTube no está dejando sonar los vídeos. Revisa la conexión y prueba otra vez.");return}playNew()}
+ S.phase="playing";S.live=0;S.end=0;S.take=(S.take||0)+1;S.players.forEach(p=>{p.ans="";p.fin=false});S.from=cur.f?10+rnd(25):25+rnd(40);pub();yt.play(cur.id,S.from)}
+function songBad(code){bad.add(cur.id);store.set("bad",[...bad]);if(++fails>7){fails=0;for(const s of[...SONGS,...FILMS])bad.delete(s.id);store.set("bad",[]);S.phase="ready";pub();note(code===153||location.protocol==="file:"?"YouTube no reproduce vídeos en un archivo abierto desde el móvil o el ordenador. Publica la app en una web (mira el aviso de la sala).":"YouTube no está dejando sonar los vídeos. Revisa la conexión y prueba otra vez.");return}playNew()}
 function stopClip(){yt.pause();if(S.phase!=="playing")return;S.phase="answer";S.live=0;S.end=Date.now()+S.cfg.ans*1000;pub()}
 function reveal(){if(S.phase!=="playing"&&S.phase!=="answer")return;yt.pause();S.phase="reveal";S.end=0;S.live=0;S.players.forEach(p=>{p.ok=judge(S.cat,p.ans,cur);p.pick=null});pub()}
 function toggleOk(id){const p=P(id);if(!p||S.phase!=="reveal")return;p.ok=!p.ok;if(!p.ok&&p.pick!=null)p.fill[p.pick]=0;p.pick=null;pub()}
@@ -135,7 +137,7 @@ function connect(){clearTimeout(retry);conn=null;try{peer?.destroy()}catch{}
   c.on("open",()=>{conn=c;lastRx=Date.now();c.send({t:"join",id:pid,name:store.get("name","")})});
   c.on("data",m=>{lastRx=Date.now();if(m?.t==="state"){if(net.on)net("");tries=0;take(m)}});c.on("close",()=>again())});
  my.on("error",e=>{if(e.type==="peer-unavailable"&&!V&&tries>=1){leave();err("No encuentro la sala "+joinCode+". Comprueba el código y que el anfitrión la tenga abierta.");return}again(e.type==="peer-unavailable"?"Buscando la sala…":"")});
- retry=setTimeout(()=>{if(!conn)again("Cuesta conectar. Si seguís así, poned los dos móviles en la misma wifi.",500)},12000)}
+ retry=setTimeout(()=>{if(!conn)again("Cuesta conectar. Si seguís así, probad con otra wifi o con datos.",500)},12000)}
 setInterval(()=>{if(role!=="guest"||!conn)return;if(Date.now()-lastRx>13000){conn=null;tries++;connect();return}try{conn.send({t:"ping"})}catch{}},4000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(role)awake();if(role==="guest"&&conn&&Date.now()-lastRx>7000){tries++;connect()}});
 const send=m=>{if(role==="host")onMsg("host",m);else if(conn?.open)conn.send(m)};
@@ -149,7 +151,7 @@ function show(s){$("home").hidden=s!=="home";$("room").hidden=s!=="room"}
 function leave(){clearTimeout(retry);clearTimeout(spinT);yt.pause();if(role==="guest")try{conn?.send({t:"bye"})}catch{}const p=peer;role=null;S=V=null;conn=null;peer=null;conns.clear();setTimeout(()=>p?.destroy(),300);net("");show("home");resumeBtn()}
 const link=c=>location.href.split("#")[0]+"#"+c;
 function qrHTML(code){const local=/^(file|content|blob|data):/.test(location.protocol)||["localhost","127.0.0.1"].includes(location.hostname)&&!window.__PEER;
- if(local)return`<h2>Falta publicar la app</h2><p>El QR solo funciona cuando la app está en una dirección web, porque los demás móviles tienen que poder abrirla. Súbela a un alojamiento gratuito (por ejemplo app.netlify.com/drop) y ábrela desde el enlace que te den.</p><p class="big codebig">${code}</p>`;
+ if(local)return`<h2>Falta publicar la app</h2><p>El QR solo funciona cuando la app está en una dirección web, porque los demás móviles tienen que poder abrirla. Ábrela desde su enlace público.</p><p class="big codebig">${code}</p>`;
  const q=qrcode(0,"M");q.addData(link(code));q.make();return`<div id="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><p class="big codebig">${code}</p><button class="btn alt share" style="background:var(--soft)">Compartir enlace</button>`}
 document.addEventListener("click",async e=>{const b=e.target.closest(".share");if(!b)return;const u=link(V.code);try{if(navigator.share){await navigator.share({title:"Canta Línea",text:"Únete a mi sala "+V.code,url:u});return}}catch(x){if(x.name==="AbortError")return}try{await navigator.clipboard.writeText(u);b.textContent="Enlace copiado"}catch{b.textContent=u}});
 
@@ -165,7 +167,7 @@ function renderLobby(){const h=role==="host",pl=V?.players||[];
  $("cfg").hidden=!h;if(!h)return;
  document.querySelectorAll("#cfg .chips[data-k] button").forEach(b=>b.setAttribute("aria-pressed",String(S.cfg[b.parentNode.dataset.k])===b.dataset.v));
  $("decs").innerHTML=DEF.decs.map(d=>`<button data-d="${d}" aria-pressed="${S.cfg.decs.includes(d)}">${String(d).slice(2)}s</button>`).join("");
- const n=pool().length;$("count").textContent=n+(n===1?" canción lista.":" canciones listas.")+" Sin repetir hasta agotarlas.";
+ const n=pool().length;$("count").textContent=n+(S.cfg.lang==="film"?" músicas de películas listas. Suena la canción o el tema y hay que acertar la peli.":(n===1?" canción lista.":" canciones listas.")+" Sin repetir hasta agotarlas.");
  $("bStart").disabled=!n||!pl.some(p=>p.id!=="host")&&!S.cfg.plays;
  $("mine").innerHTML=mine.map((s,i)=>`<li><span class="grow">${esc(s.t)}, ${esc(s.a.join(", "))} (${+s.y})</span><button class="v n" data-del="${i}" aria-label="Quitar ${esc(s.t)}">Quitar</button></li>`).join("")}
 const rules=()=>`<div class="stack">${CATS.map((c,i)=>`<div class="row"><span class="tag k${i}" style="font-size:16px">${c.s}</span><span class="grow">${["Acierta la década","Acierta quién la canta; si son varios, vale uno","Acierta el título","Acierta el año con 3 de margen","Clava el año"][i]}</span></div>`).join("")}<p>Si aciertas, tú eliges qué cuadro de ese color rellenas. Gana la primera línea: fila, columna o diagonal.</p></div>`;
@@ -178,9 +180,9 @@ function renderGame(pv){const h=role==="host",n=V.cfg.n,p=V.players.find(q=>q.id
  const r=$("rotor");r.style.transition=ph==="spinning"&&pv&&pv.phase!=="spinning"?"transform 4.1s cubic-bezier(.12,.7,.12,1)":pv&&pv.rot===V.rot?r.style.transition:"none";if(ph==="spinning")r.getBoundingClientRect();r.style.transform=`rotate(${V.rot}deg)`;
  $("deck").hidden=!(ph==="playing"||h&&(ph==="answer"||ph==="reveal"));$("cover").hidden=ph==="reveal";
  if(!h)$("vinyl").classList.toggle("spin",ph==="playing"&&!!V.live);
- $("song").hidden=!(ph==="reveal"&&V.song);if(V.song)$("song").innerHTML=`<p class="big">${esc(V.song.t)}</p><p style="font-size:19px">${esc(V.song.a.join(", "))}</p><p class="big" style="color:var(--bg)">${+V.song.y}</p>`;
- const tag=`<span class="tag k${V.cat}">${C.n}</span>`;
- let m="";if(ph==="spin")m=h?"":"El anfitrión va a girar la ruleta";else if(ph==="spinning")m="Girando…";else if(ph==="ready")m=tag;else if(ph==="playing")m=V.live?C.q:"Preparando la canción…";else if(ph==="answer")m=C.q;
+ $("song").hidden=!(ph==="reveal"&&V.song);if(V.song)$("song").innerHTML=`<p class="big">${esc(V.song.t)}</p><p style="font-size:19px">${V.song.f?esc(V.song.f)+", de "+esc(V.song.by.join(", "))+"<br>Dirige "+esc(V.song.dir.join(" y ")):esc(V.song.a.join(", "))}</p><p class="big" style="color:var(--bg)">${+V.song.y}</p>`;
+ const tag=`<span class="tag k${V.cat}">${C.n}</span>`,Q=ask();
+ let m="";if(ph==="spin")m=h?"":"El anfitrión va a girar la ruleta";else if(ph==="spinning")m="Girando…";else if(ph==="ready")m=tag;else if(ph==="playing")m=V.live?Q:"Preparando la canción…";else if(ph==="answer")m=Q;
  else if(ph==="reveal"&&p)m=canPick(p)?"¡Acierto! Elige tu cuadro":p.ok?(p.pick!=null?"Cuadro relleno":"¡Acierto! Ya tenías todos los de ese color"):"Esta vez no";
  $("msg").innerHTML=m;$("msg").hidden=!m;
  $("bar").hidden=!(localEnd&&(ph==="playing"||ph==="answer"));
@@ -194,10 +196,12 @@ function renderGame(pv){const h=role==="host",n=V.cfg.n,p=V.players.find(q=>q.id
   return`<div class="pl${q.on?"":" off"}"><div class="board mini" style="--n:${n}" aria-hidden="true">${boardHTML(q,n)}</div><div class="grow"><b>${esc(q.name)}${q.id===me?" (tú)":""}</b><p class="ans">${esc(s)}</p></div>${ph==="reveal"?(h?`<button class="v ${q.ok?"y":"n"}" data-ok="${esc(q.id)}" aria-label="Cambiar el resultado de ${esc(q.name)}">${q.ok?"Bien":"Mal"}</button>`:`<span class="v ${q.ok?"y":"n"}" style="display:grid;place-items:center">${q.ok?"Bien":"Mal"}</span>`):""}</div>`}).join("")+(h&&ph==="reveal"?`<p class="note">Si la corrección falla, toca Bien o Mal para cambiarla.</p>`:"")}
 const canPickIn=v=>{const p=v.players.find(q=>q.id===me);return v.phase==="reveal"&&p?.ok&&p.pick==null};
 
+const FQ=["¿De qué década es la peli?","¿Quién la dirige, la canta o la compone?","¿De qué película es?","¿De qué año es la peli? Vale fallar por 3","¿De qué año es la peli exactamente?"];
+const ask=()=>V.film?FQ[V.cat]:CATS[V.cat].q;
 function renderAnswer(p,ph){const act=p&&(ph==="playing"||ph==="answer"),k=act?V.round+":"+V.take:"";$("answer").hidden=!act;if(!act){ansKey="";return}
  if(k!==ansKey){ansKey=k;myDraft=p.fin?"…":"";myFinal=p.fin;
   $("answer").innerHTML=V.cat===0?`<div class="chips">${DEF.decs.map(d=>`<button data-dec="${d}" aria-pressed="false">${String(d).slice(2)}s</button>`).join("")}</div><button class="btn" id="aOk">Responder</button>`
-   :`<input id="aIn" aria-label="${CATS[V.cat].q}" ${V.cat>2?'inputmode="numeric" maxlength="4" placeholder="Año"':`placeholder="${V.cat===1?"Autor o grupo":"Título"}" maxlength="80"`} autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" id="aOk">Responder</button>`;
+   :`<input id="aIn" aria-label="${ask()}" ${V.cat>2?'inputmode="numeric" maxlength="4" placeholder="Año"':`placeholder="${V.cat===1?(V.film?"Director, cantante o compositor":"Autor o grupo"):V.film?"Película":"Título"}" maxlength="80"`} autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><button class="btn" id="aOk">Responder</button>`;
   const inp=$("aIn");if(inp){inp.oninput=()=>{if(V.cat>2)inp.value=inp.value.replace(/\D/g,"");myDraft=inp.value;draft();lock()};inp.onkeydown=e=>{if(e.key==="Enter")fin()}}
   else $("answer").querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{myDraft=b.dataset.dec;$("answer").querySelectorAll("[data-dec]").forEach(x=>x.setAttribute("aria-pressed",x===b));draft();lock()});
   $("aOk").onclick=fin}
@@ -214,7 +218,7 @@ function ctl(){const c=$("ctl");if(role!=="host"||!V){c.hidden=true;return}const
  else if(ph==="answer")b=[["Escuchar otra vez",()=>{S.phase="playing";S.live=0;S.end=0;pub();yt.play(cur.id,S.from)},1],["Ver respuesta",reveal,1]];
  else if(ph==="reveal"){const w=S.players.filter(mustPick),line=S.players.some(p=>doneLines(p,S.cfg.n).length);
   b=[[line?"Cantar línea":"Siguiente ronda",next,w.length?1:0],["Seguir escuchando",()=>yt.more(),1]]}
- c.hidden=!b.length;c.innerHTML=(ph==="playing"&&yt.hint&&!V.live?"<p>Si no suena, toca el vinilo.</p>":"")+(ph==="reveal"&&S.players.some(mustPick)?`<p>Falta por elegir cuadro: ${esc(S.players.filter(mustPick).map(p=>p.name).join(", "))}</p>`:"")+b.map((x,i)=>`<button class="btn${x[2]?" alt":""}" data-b="${i}">${x[0]}</button>`).join("");
+ c.hidden=!b.length;c.innerHTML=(ph==="playing"&&yt.hint&&!V.live?"<p>Puede que esté saltando un anuncio. Si no suena, toca el vinilo.</p>":"")+(ph==="reveal"&&S.players.some(mustPick)?`<p>Falta por elegir cuadro: ${esc(S.players.filter(mustPick).map(p=>p.name).join(", "))}</p>`:"")+b.map((x,i)=>`<button class="btn${x[2]?" alt":""}" data-b="${i}">${x[0]}</button>`).join("");
  c.querySelectorAll("[data-b]").forEach(e=>e.onclick=b[+e.dataset.b][1])}
 setInterval(()=>{if(!V||!localEnd||$("bar").hidden)return;$("bar").firstElementChild.style.transform=`scaleX(${Math.max(0,Math.min(1,(localEnd-Date.now())/V.total))})`},100);
 
