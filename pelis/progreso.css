@@ -1,0 +1,24 @@
+/* que se comporte como una app: sin seleccionar textos, sin rebote y sin menús al mantener pulsado */
+html{overscroll-behavior:none}body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}input,textarea{user-select:text;-webkit-user-select:text}
+/* nivel en la portada */
+#bAlbum{padding:0 14px 5px 5px;gap:8px}#bAlbum>.ic,#albumN{display:none}
+.nv{flex:none;display:grid;place-items:center;min-width:36px;height:36px;padding:0 6px;border-radius:12px;background:var(--rojo);border:3px solid var(--ink);color:#fff;font:800 19px/1 var(--ui)}
+.xp{display:block;height:16px;border-radius:8px;background:var(--ink);padding:3px;overflow:hidden}.xp i{display:block;height:100%;border-radius:5px;background:var(--maiz)}#bAlbum .xp{width:64px}
+/* perfil */
+#perfil{display:grid;gap:14px;text-align:left}
+.ficha{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:22px;padding:12px 16px}.ficha h2{font-size:27px;overflow-wrap:anywhere}.ficha p{font-weight:700;font-size:17px;line-height:1.25}.ficha .xp{margin:7px 0 5px;height:20px;border-radius:10px}.ficha .xp i{border-radius:7px}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.datos div{background:var(--ink);color:#fff;border-radius:16px;padding:9px 4px 8px;font-size:15px;line-height:1.15;font-weight:700}.datos b{display:block;font:800 25px/1.1 var(--ui);color:var(--maiz)}
+#perfil h2+*{margin-top:-4px}.retos{display:grid;gap:8px}.reto{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;background:#fff;color:var(--ink);border-radius:16px;padding:9px 14px 11px;font-weight:700;line-height:1.2}.reto .xp{grid-column:1/-1;height:12px;padding:2px}.reto span{font-size:15px}.reto.ya{background:var(--maiz)}.reto.ya .ic{width:26px;height:26px}
+#s-album>h2{margin-top:10px}
+/* experiencia al acabar */
+.gana{display:grid;gap:6px;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;padding:10px 16px 13px;font-weight:700}.gana b{font:800 23px/1.1 var(--ui)}.gana .xp{height:20px;border-radius:10px}.gana .xp i{border-radius:7px}
+#dCop textarea{width:100%;height:76px;resize:none;border:4px solid var(--ink);border-radius:16px;padding:8px 12px;font:500 16px/1.3 var(--ui);color:var(--ink);background:#fff}#dCop p{font-size:17px}#copM:empty{display:none}#copM{font-weight:700}
+/* salas */
+#s-salas,#s-nueva,#s-sala{gap:14px}#lisS{display:grid;gap:12px}
+.misala{position:relative;display:grid;justify-items:start;gap:2px;text-align:left;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:22px;padding:11px 64px 15px 16px;box-shadow:inset 0 -7px 0 #c3cee3;transition:transform .07s}.misala:active{transform:translateY(4px) scale(.98)}
+.misala b{font:400 25px/1.1 var(--ro);overflow-wrap:anywhere}.misala span{font-weight:700;font-size:16px}.misala div{display:flex;gap:5px;margin-top:6px}.misala .mono{width:40px}.misala .nv{position:absolute;right:14px;top:14px;font-style:normal}
+#ideas{justify-content:center}#ideas button{background:#fff;color:var(--ink)}
+.clas{display:grid;gap:8px;text-align:left}#dCla .pu,#dCla .pu.yo{background:#e3e7f0}#dCla .pu.yo{background:var(--maiz);outline:0}
+#s-sala .dos .btn,#dSal .btn.sec{width:100%}#bCla{align-self:center}.gana .btn{margin-top:4px}
+#net{pointer-events:none}
+#podio::before{pointer-events:none}#s-game .barra{position:relative;z-index:1}
