@@ -33,18 +33,21 @@ function judge(ans,s){const g=norm(ans||"");if(!g)return false;
 // far: jugáis a distancia, la música suena en todos los dispositivos
 let role=null,S=null,V=null,me=null,cur=null,peer=null;
 const conns=new Map(),DEC=[1950,1960,1970,1980,1990,2000,2010,2020];
-const DEF={mode:"cine",clue:"mix",lang:"",secs:25,first:3,next:2,plays:1,far:0,help:1,decs:DEC};
+const DEF={mode:"cine",clue:"mix",lang:"",secs:25,first:3,next:2,plays:1,far:0,help:1,lv:2,decs:DEC};
 let used=store.get("used",[]),bad=new Set();
 const pid=(()=>{let p=store.get("pid","");if(!p){p=Math.random().toString(36).slice(2,12);store.set("pid",p)}return p})();
 const inDec=s=>S.cfg.decs.includes(Math.max(1950,Math.floor(s.y/10)*10));
-const pool=k=>(k==="img"?CLIPS:k==="music"?SCORES:SONGS.filter(s=>!S.cfg.lang||s.l===S.cfg.lang)).filter(inDec);
+const todo=k=>(k==="img"?CLIPS:k==="music"?SCORES:SONGS.filter(s=>!S.cfg.lang||s.l===S.cfg.lang)).filter(inDec);
+// en Subiendo: fácil hasta que cae el primero, normal hasta que cae el segundo y difícil desde ahí
+const nivelDe=r=>S.cfg.lv<4?S.cfg.lv:S.solo?(r<4?1:r<8?2:3):r<=S.cfg.first?1:r<=S.cfg.first+S.cfg.next?2:3;
+const pool=k=>{const a=todo(k),l=S.cfg.lv<4?NIV[S.cfg.lv].de:S.phase==="lobby"?[1,2,3]:[S.lv],b=a.filter(s=>l.includes(nivel(s)));return b.length?b:a};
 const kinds=()=>S.cfg.mode==="songs"?["song"]:S.cfg.clue==="mix"?["music","img"]:[S.cfg.clue];
 
 /* ---------- ANFITRIÓN ---------- */
 const P=id=>S.players.find(p=>p.id===id),alive=()=>S.players.filter(p=>!p.out);
 const rank=L=>[...L].sort((a,b)=>(a.out||1e9)<(b.out||1e9)?1:(a.out||1e9)>(b.out||1e9)?-1:b.pts-a.pts||a.tot-b.tot);
 function view(){const rev=["reveal","knock","end"].includes(S.phase),pl=S.phase==="play";
- return{t:"state",code:S.code,phase:S.phase,cfg:{mode:S.cfg.mode,secs:S.cfg.secs,far:+S.cfg.far||0,clue:S.cfg.clue,help:+S.cfg.help},round:S.round,left:S.left,of:S.of,solo:!!S.solo,take:S.take,clue:S.clue,el:pl?Date.now()-S.t0:0,cd:S.phase==="count"?S.cd-Date.now():0,
+ return{t:"state",code:S.code,phase:S.phase,cfg:{mode:S.cfg.mode,secs:S.cfg.secs,far:+S.cfg.far||0,clue:S.cfg.clue,lv:S.cfg.lv,help:+S.cfg.help&&!(S.cfg.lv===4&&S.lv===3)},lv:S.lv||0,hint:pl&&S.lv===1?pista(cur.t):"",round:S.round,left:S.left,of:S.of,solo:!!S.solo,take:S.take,clue:S.clue,el:pl?Date.now()-S.t0:0,cd:S.phase==="count"?S.cd-Date.now():0,
  vid:S.at!=null&&["load","count","play","reveal"].includes(S.phase)?{id:cur.id,at:S.at}:null,
  item:rev&&cur?{t:cur.t,f:cur.f,by:cur.by,y:cur.y}:null,last:S.last,tie:S.tie,more:!!S.more,
  players:rank(S.players).map(p=>({id:p.id,name:p.name,ch:p.ch||0,run:p.run||0,on:p.on,out:p.out,pts:p.pts,fin:p.fin,snd:p.snd||0,rdy:p.rdy===S.take,ok:rev?p.ok:null,ms:rev?p.ms:null,gain:rev?p.gain:null,ans:rev?p.ans:null}))}}
@@ -67,7 +70,7 @@ function pick(){const ks=kinds().map(k=>[k,pool(k).filter(s=>!bad.has(s.id)&&!S.
  const[k,a]=ks[rnd(ks.length)];let b=a.filter(s=>!used.includes(s.id));if(!b.length){const ids=new Set(a.map(s=>s.id));used=used.filter(i=>!ids.has(i));b=a}
  cur=b[rnd(b.length)];S.clue=k;used.push(cur.id);store.set("used",used);S.titles.push(cur.t);return true}
 let fails=0;
-function newRound(again){if(!pick()){S.titles=[];if(!pick()){note("No queda nada con esos filtros.");return}}
+function newRound(again){S.lv=nivelDe(S.round+(again?0:1));if(!pick()){S.titles=[];if(!pick()){note("No queda nada con esos filtros.");return}}
  if(!again){S.round++;S.left--}S.take++;S.phase="load";S.at=null;S.t0=0;S.hr=0;S.last=null;S.tie=false;S.more=false;if(S.clue==="img"){S.at=cur.ok[rnd(cur.ok.length)];yt.pause()}else S.at=cur.st>=0?cur.st:25+rnd(40);
  S.players.forEach(p=>Object.assign(p,{ans:"",ms:0,ok:false,gain:0,fin:false,t0:0}));
  pub()}
@@ -92,7 +95,7 @@ function knock(){yt.pause();const A=rank(alive()),z=A[A.length-1],y=A[A.length-2
 const newCode=()=>[...Array(5)].map(()=>LET[rnd(LET.length)]).join("");
 function host(code,old,alone){role="host";me="host";bad.clear();conns.clear();cur=old?.cur||null;
  S=old?.S||{code,phase:"lobby",cfg:{...DEF,...store.get("cfg",{})},players:[],round:0,left:0,take:0,clue:"",at:null,t0:0,titles:[],last:null,tie:false,alone:!!alone};
- if(old){S.players.forEach(p=>p.on=p.id==="host");if(["load","count","play"].includes(S.phase)){S.round--;S.left++;S.phase="ready"}if(S.phase!=="lobby")yt.load()}
+ if(old){S.cfg={...DEF,...S.cfg};S.players.forEach(p=>p.on=p.id==="host");if(["load","count","play"].includes(S.phase)){S.round--;S.left++;S.phase="ready"}if(S.phase!=="lobby")yt.load()}
  if(S.phase==="lobby"&&S.cfg.plays&&!P("host"))addPlayer("host",myName(),myCh());
  pub();if(!S.alone)openHost(0);else peer=null;awake()}
 function openHost(tries){const my=peer=new Peer(PRE+S.code,window.__PEER||{});
