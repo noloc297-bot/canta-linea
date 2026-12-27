@@ -23,7 +23,7 @@ function knock(){yt.pause();const A=rank(alive()),M=mudos();S.mudos=[];S.fuera=[
  if(S.duel){const[a,b]=S.duel.map(P);F=[pierde(a,b)];S.why="duelo"}
  else if(M.length){F=M.map(P);S.why="mudo"}
  else{const z=A[A.length-1],y=A[A.length-2];
-  if(+S.cfg.duel){S.duel=[y.id,z.id];S.votos={};S.secs0=S.cfg.secs;S.cfg.secs=Math.min(15,S.cfg.secs);S.of=S.left=1;S.phase="knock";pub();return}
+  if(+S.cfg.duel){S.duel=[y.id,z.id];S.votos={};S.secs0=S.cfg.secs;S.cfg.secs=Math.min(S.cfg.mode==="abs"?20:15,S.cfg.secs);S.of=S.left=1;S.phase="knock";pub();return}
   if(y.pts===z.pts&&y.tot===z.tot){S.tie=true;S.of=S.left=1;S.phase="knock";pub();return}
   F=[z];S.why="puntos"}
  finDuelo();F.forEach(p=>p.out=S.round);S.fuera=F.map(p=>p.id);S.last=F.map(p=>p.name).join(" y ");
