@@ -1,0 +1,39 @@
+/* un color por modo */
+body[data-m=games]:not(.oscuro):not(.car){--bg:#8f6bff}body[data-m=music]:not(.oscuro):not(.car){--bg:#ff9f7f}body[data-m=img]:not(.oscuro):not(.car){--bg:#8d9bff}body[data-m=songs]:not(.oscuro):not(.car){--bg:#ff9ccf}
+/* carteles grandes que se pasan con el dedo */
+#posters{--w:min(66vw,280px);display:flex;gap:16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;margin:0 calc(50% - 50vw);padding:10px calc(50vw - var(--w)/2);scrollbar-width:none;position:relative;min-height:236px;max-height:470px}#posters::-webkit-scrollbar{display:none}
+.poster{flex:0 0 var(--w);scroll-snap-align:center;overflow:hidden;border-width:5px;border-radius:26px;padding:20px 12px 0;justify-content:flex-start;gap:0;background:var(--ink);box-shadow:none;isolation:isolate;transform:scale(.88);transition:transform .25s cubic-bezier(.3,1.4,.6,1)}
+.poster[aria-pressed=true]{transform:none}.poster:active{transform:scale(.96)}
+.poster .fo{position:absolute;z-index:-1;inset:0;width:100%;height:100%}
+.poster b{order:-1;margin:0;color:#fff;font:400 34px/1 var(--ro);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;stroke-linejoin:round;flex:none}
+.poster .mono,#posters .poster .mono{width:auto;max-width:none;flex:1 1 0;min-height:0;height:0;margin:10px 0 6px}
+.poster span{display:block;flex:none;align-self:stretch;margin:0 -12px;background:var(--ink);color:#fff;font-weight:700;font-size:16px;line-height:1.2;padding:9px 12px 11px}
+.poster[data-k=games] b{font:700 35px/1 "Pixelify Sans",var(--ui)}
+.poster[aria-pressed=true]::after{right:10px;top:auto;bottom:62px}
+#puntos{display:flex;justify-content:center;gap:8px;margin-top:-4px}#puntos i{width:11px;height:11px;border-radius:6px;background:var(--ink);opacity:.35;transition:width .2s}#puntos i.si{width:28px;opacity:1}
+/* sala recreativa: letra de píxeles, persiana de bloques y pantalla de tubo */
+body[data-m=games]{--ro:"Pixelify Sans",var(--ui);--rojo:#e8206e;--rojo2:#9c0f4a}
+body[data-m=games] :is(h2,.poster:not([data-k=games]) b,#pide,.entrada b,#tmsg,#pase b,#cuenta b){font-weight:700}
+body[data-m=games] .poster:not([data-k=games]) b,body[data-m=games] #s-pick h2,body[data-m=games] #s-pick h3{font-family:Shrikhand,var(--ui);font-weight:400}
+body[data-m=games].oscuro:not(.car){--bg:#1d1147}
+body[data-m=games] .telon{background:conic-gradient(#6a43e0 25%,#4c2bb3 0 50%,#6a43e0 0 75%,#3b1f8f 0) 0 0/48px 48px;transition:transform .6s steps(7)}
+body[data-m=games] #deck{border-color:#ffcb3d;border-radius:24px}
+body[data-m=games] #deck::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 3px,#00000024 3px 5px)}
+body[data-m=games] #deck:has(#pic:not([hidden]))::after{display:none}
+body[data-m=games] #cover{background:#1d1147}body[data-m=games] #cover i{background:linear-gradient(#ff2e7e 25%,#ffcb3d 0 55%,#3ce0b8 0);border-radius:0}
+body[data-m=games] #cuenta{background:linear-gradient(#3ce0b8,#3ce0b8) 50% 0/4px 100% no-repeat,linear-gradient(#3ce0b8,#3ce0b8) 0 50%/100% 4px no-repeat,conic-gradient(#4c2bb3 var(--a,0deg),#1d1147 0)}
+body[data-m=games] #cuenta b{color:#ffcb3d;border-color:#3ce0b8;outline-color:#3ce0b8;border-radius:22px;background:#1d1147;font-family:"Pixelify Sans",var(--ui)}
+body[data-m=games] #tiempo{border-radius:8px}body[data-m=games] #tiempo i{border-radius:0;background:#3ce0b8}body[data-m=games] #tiempo.poco i{background:#ff2e7e}
+body[data-m=games] #tiempo::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 5px),var(--bg) 0 10%)}body[data-m=games] #vale{z-index:1}
+body[data-m=games] .entrada{border-radius:6px}
+/* patio de butacas al fondo de la partida */
+#s-game{position:relative;isolation:isolate}
+#s-game::after{content:"";position:absolute;z-index:-1;bottom:0;left:calc(50% - 50vw);width:100vw;height:210px;pointer-events:none;opacity:.17;background:radial-gradient(ellipse 34px 46px at 50% 100%,var(--ink) 98%,#0000) 0 0/78px 70px,radial-gradient(ellipse 34px 46px at 50% 100%,var(--ink) 98%,#0000) 39px 0/78px 70px;background-repeat:repeat-x;background-position:0 0,39px 70px;background-size:78px 70px}
+.oscuro #s-game::after{opacity:.5}body.car #s-game::after{display:none}
+/* la portada, sobre el escenario */
+#s-home{overflow-y:clip}#elige{position:relative}#elige::after{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);width:100vw;top:calc(100% - 14px);height:900px;background:linear-gradient(#e0862f 0 9px,#0000 0 134px,var(--ink) 0 139px,#1a9a8f 0),repeating-linear-gradient(90deg,#ffb45c 0 58px,#f5a448 58px 61px);border-top:5px solid var(--ink)}
+body.car #elige::after{display:none}
+@media(max-height:790px){#posters .poster .mono{max-width:none}}
+@media(max-height:700px){#posters{min-height:190px;--w:min(60vw,240px)}.poster{padding-top:12px}.poster b,.poster[data-k=games] b{font-size:26px;-webkit-text-stroke-width:7px}.poster span{display:block;font-size:14.500px;padding:6px 8px 8px}.poster[aria-pressed=true]::after{bottom:44px}.poster .mono{margin:6px 0 2px}}
+@media(min-width:900px){#posters{margin:0 -170px;padding:10px calc(50% - var(--w)/2)}}
+[data-if]{display:grid;gap:12px}body[data-m=games] #pase b{font-size:16.500px}
