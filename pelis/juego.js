@@ -13,7 +13,10 @@ setInterval(()=>{if(!yt.ok)return;
  if(AUD.suelta&&!T.snd)T.snd=true;
  if(AUD.suelta&&V?.phase==="ready"&&V.cfg.far&&AUD.av!==V.code+V.take){AUD.av=V.code+V.take;send({t:"snd",take:V.take});draw()}
  // si aun así el móvil no deja sonar, se pide un toque bien claro
- const j=yt.job,st=estado(),d=j?Date.now()-j.go:0,no=!!j&&j.k==="far"&&!V?.pau&&V?.phase==="load"&&oigo(V)&&T.ready!==j.take&&pc()-(AUD.toque||-9e9)>3500&&(![1,3].includes(st)&&d>2500||d>9000);
+ const j=yt.job,st=estado(),d=j?Date.now()-j.go:0,mal=!!j&&j.k==="far"&&!V?.pau&&V?.phase==="load"&&oigo(V)&&T.ready!==j.take&&(![1,3].includes(st)&&d>2500||d>9000),no=mal&&(!AUD.suelta||AUD.van>0||role!=="host")&&!(AUD.toque>pc()-5000);
+ if(j&&T.ready===j.take)AUD.van=0;if(mal&&!j.otra){j.otra=1;yt.more()}
+ // pista atascada: se cambia sola una vez; si la siguiente tampoco suena se pide el toque, y si ni así, otra pista
+ if(mal&&role==="host"&&S.phase==="load"&&(AUD.suelta&&!AUD.van&&d>6000||AUD.toque>j.go-performance.timeOrigin&&pc()-AUD.toque>5000)){AUD.van=(AUD.van||0)+1;AUD.toque=0;bad.add(cur.id);newRound(true);return}
  if(no)j.hint=1;if($("sono").hidden===no)$("sono").hidden=!no;
  if(role==="host"&&S&&!!S.toca!==no){S.toca=no;pub()}},150);
 document.addEventListener("click",()=>{if(!yt.ok||!AUD.lista||AUD.suelta||yt.job)return;AUD.t=pc();try{yt.p.mute();yt.p.playVideo()}catch{}},true);
