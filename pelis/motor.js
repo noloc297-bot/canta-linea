@@ -23,7 +23,7 @@ const norm=s=>{const a=plain(s).replace(/[^\p{L}\p{N}]+/gu," ").trim().split(" "
 function lev(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
 // los números tienen que coincidir; erratas: ninguna en nombres muy cortos, 1 en normales, 2 en largos
 const near=(a,b)=>a===b||nums(a)===nums(b)&&lev(a,b)<=(b.length<5?0:b.length<12?1:2);
-const TITLES=new Set([...SONGS,...SCORES,...CLIPS].flatMap(s=>s.alt).concat("Alien").map(norm));
+const TITLES=new Set([...SONGS,...SCORES,...CLIPS,...GAMES,...GCLIPS].flatMap(s=>s.alt).concat("Alien").map(norm));
 function judge(ans,s){const g=norm(ans||"");if(!g)return false;
  const o=s.alt.flatMap(t=>[t,t.replace(/[([].*?[)\]]/g," "),...[...t.matchAll(/[([](.*?)[)\]]/g)].map(m=>m[1])]).map(norm).filter(x=>x.length>1);
  if(!o.includes(g)&&TITLES.has(g))return false; // ha escrito otra película o canción de la lista
@@ -37,7 +37,7 @@ const DEF={mode:"cine",clue:"mix",lang:"",secs:25,first:3,next:2,plays:1,far:0,h
 let used=store.get("used",[]),bad=new Set();
 const pid=(()=>{let p=store.get("pid","");if(!p){p=Math.random().toString(36).slice(2,12);store.set("pid",p)}return p})();
 const inDec=s=>S.cfg.decs.includes(Math.max(1950,Math.floor(s.y/10)*10));
-const todo=k=>(k==="img"?CLIPS:k==="music"?SCORES:SONGS.filter(s=>!S.cfg.lang||s.l===S.cfg.lang)).filter(inDec);
+const todo=k=>(k==="img"?S.cfg.mode==="games"?GCLIPS:CLIPS:k==="music"?S.cfg.mode==="games"?GAMES:SCORES:SONGS.filter(s=>!S.cfg.lang||s.l===S.cfg.lang)).filter(inDec);
 // en Subiendo: fácil hasta que cae el primero, normal hasta que cae el segundo y difícil desde ahí
 const nivelDe=r=>S.cfg.lv<4?S.cfg.lv:S.solo?(r<4?1:r<8?2:3):r<=S.cfg.first?1:r<=S.cfg.first+S.cfg.next?2:3;
 const pool=k=>{const a=todo(k),l=S.cfg.lv<4?NIV[S.cfg.lv].de:S.phase==="lobby"?[1,2,3]:[S.lv],b=a.filter(s=>l.includes(nivel(s)));return b.length?b:a};
