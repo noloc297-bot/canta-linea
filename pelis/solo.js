@@ -3,7 +3,7 @@
    Un móvil lleva la cuenta por debajo; si desaparece, otro sigue donde estaba. */
 {const c=store.get("cfg",null);if(c&&!c.plays){c.plays=1;store.set("cfg",c)}}
 const manda=(q,x={})=>send({t:"manda",take:V?.take,q,...x});
-const dura=()=>S.phase==="ready"?S.cfg.far&&!S.players.every(p=>!p.on||p.snd)?25000:S.round?9000:5000:S.phase==="reveal"?S.solo?7000:9000:S.phase==="knock"?S.duel?9000:7000:0;
+const dura=()=>S.phase==="ready"?S.cfg.far&&!S.players.every(p=>!p.on||p.snd)?25000:S.round?9000:8000:S.phase==="reveal"?S.solo?7000:9000:S.phase==="knock"?S.duel?9000:7000:0;
 const quedan=()=>S.players.filter(p=>p.on);
 function sigue(){S.prox=Date.now()+9000;const ph=S.phase;if(ph==="ready"||ph==="knock")newRound();else if(ph==="reveal")!mudos().length&&S.left>0&&(alive().length>1||S.solo)?newRound():knock()}
 {const antes=view;view=()=>{const k=S.phase+S.take+(S.duel||"")+(S.fuera||"")+(S.phase==="ready"&&S.players.every(p=>!p.on||p.snd));if(S.pk!==k){S.pk=k;S.listos=[];S.prox=Date.now()+dura()}
