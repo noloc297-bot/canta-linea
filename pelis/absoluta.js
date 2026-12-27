@@ -46,10 +46,10 @@ function elige(i){const p=POS[i];if(p===posOf(sel))return false;const era=sel.mo
 {const antes=startGame;startGame=()=>{if(S.cfg.mode==="abs")S.cfg.secs=40;antes()}}
 {const antes=newRound;newRound=again=>{S.players.forEach(p=>p.no=0);antes(again)}}
 // aquí un fallo no te deja fuera de la ronda: se puede volver a probar
-{const antes=onMsg;onMsg=(id,m)=>{const p=S&&P(id);if(p&&m?.t==="ans"&&S.cfg.mode==="abs"&&m.take===S.take&&S.phase==="play"&&!p.fin&&!p.out&&enDuelo(S,p)){const v=String(m.v??"").slice(0,80).trim();
+{const antes=onMsg;onMsg=(id,m)=>{const p=S&&P(id);if(p&&m?.t==="ans"&&m.take===S.take&&S.phase==="play"&&!p.fin&&!p.out&&enDuelo(S,p)){const v=String(m.v??"").slice(0,80).trim();
   if(m.fin){if(!v)m={...m,v:p.ans}}else if(!judge(v,cur)){p.ans=v;p.no=(p.no||0)+1;pub();return}}antes(id,m)}}
 {const antes=view;view=()=>{const v=antes();if(S.cfg.mode==="abs"&&cur&&["load","count","play","reveal"].includes(S.phase))v.fot=cur.fo;v.players.forEach(p=>p.no=P(p.id)?.no||0);return v}}
-{const antes=reveal;reveal=()=>{const j=S.phase==="play"&&S.cfg.mode==="abs";antes();if(j){S.more=true;yt.more();pub()}}}
+{const antes=reveal;reveal=()=>{const j=S.phase==="play"&&S.clue!=="img";antes();if(j){S.more=true;yt.more();pub()}}}
 
 /* ---------- en mi pantalla ---------- */
 $("cover").insertAdjacentHTML("afterend",'<div id="foto" hidden></div><p id="falta" hidden></p>');
@@ -65,19 +65,19 @@ function pelicula(){const v=V;if(!v||now!=="game"||!esAbs(v)||!v.fot){$("foto").
  carga(v);const p=v.players.find(q=>q.id===me),ini=v.cfg.secs*1000-VISTAS*PASO,t=T.t0?pc()-T.t0:0,ya=v.phase==="play"&&p?.fin,i=v.phase==="reveal"?VISTAS-1:v.phase==="play"&&!ya&&T.t0&&t>=ini?Math.min(VISTAS-1,Math.floor((t-ini)/PASO)):-1;
  $("carrete").hidden=!["play","reveal"].includes(v.phase);
  if(i>F.n){for(let j=F.n+1;j<=i;j++)if(!pone(j,v))break;else{F.n=j;if(v.phase==="play"&&j===i)son("foto",15)}}
- $("foto").hidden=!(i>=0&&F.n>=0);const f=v.phase==="play"&&!ya&&i<0&&T.t0?Math.ceil((ini-t)/1000):0;$("falta").hidden=!(f>0||ya);$("falta").textContent=ya?"¡La tienes!":f>10?"Escucha bien":"Primer fotograma en "+f}
+ $("foto").hidden=!(i>=0&&F.n>=0);const f=v.phase==="play"&&!ya&&i<0&&T.t0?Math.ceil((ini-t)/1000):0;$("falta").hidden=!(f>0&&f<=10);$("falta").textContent=ya||f>10?"":"Imagen en "+f}
 SON.foto=()=>{nota(1800,0,.03,"square",.05);nota(700,.05,.05,"square",.05)};
 setInterval(pelicula,150);
 {const antes=draw;draw=()=>{antes();const v=V;if(v&&esAbs(v)&&v.phase!=="lobby"){const p=v.players.find(q=>q.id===me);if(v.phase==="play"&&p&&!p.out&&p.fin)$("pide").textContent="¡Acertaste! A ver los demás…";if(v.phase==="reveal"){$("deck").hidden=false;$("cover").hidden=true}
   if(v.phase==="reveal"&&p&&!p.out&&!p.ok&&p.ans){const n=$("fallo").querySelector(".nota");if(n)n.textContent="Esta se te escapa"}}pelicula()}}
 // el intento lo corrige el juego al momento; tras un fallo hay que esperar dos segundos
-{const antes=submit;submit=auto=>{if(!esAbs(V))return antes(auto);if(V.phase!=="play"||T.fin||!T.t0||V.pau)return;const v=$("aIn").value.trim(),ms=Math.round(pc()-T.t0);
+{const antes=submit;submit=auto=>{if(!V||V.phase!=="play"||T.fin||!T.t0||V.pau)return;const v=$("aIn").value.trim(),ms=Math.round(pc()-T.t0);
   if(auto){T.fin=true;send({t:"ans",take:V.take,v,ms,fin:1});draw();return}
   if(!v||pc()<(T.lock||0))return;T.lock=pc()+2000;$("aOk").disabled=true;send({t:"ans",take:V.take,v,ms});son("envia",30)};
  $("aOk").onclick=()=>submit()}
-{const antes=take;take=v=>{const a=V?.take===v.take&&V.players?.find(q=>q.id===me),b=v.players?.find(q=>q.id===me);antes(v);if(!esAbs(v)||v.phase!=="play"||!b)return;
-  if(b.fin&&!T.fin){T.fin=true;$("aIn").blur();son("bien",[30,40,60]);palomitas(14);draw()}
-  else if(a&&b.no>(a.no||0)){son("mal",120);T.lock=pc()+2000;const i=$("aIn");i.value="";sug();i.classList.remove("no");void i.offsetWidth;i.classList.add("no");i.placeholder="No es esa. Prueba otra";setTimeout(()=>{i.placeholder="Título de la película";lock()},2000)}}}
+{const antes=take;take=v=>{const a=V?.take===v.take&&V.players?.find(q=>q.id===me),b=v.players?.find(q=>q.id===me);antes(v);if(v.phase!=="play"||!b)return;
+  if(b.fin&&!T.fin){T.fin=true;T.gana=v.take;$("aIn").blur();son("bien",[30,40,60]);palomitas(14);draw()}
+  else if(a&&b.no>(a.no||0)){son("mal",120);T.lock=pc()+2000;const i=$("aIn");i.value="";sug();i.classList.remove("no");void i.offsetWidth;i.classList.add("no");i.placeholder="No es esa. Prueba otra";setTimeout(()=>{i.placeholder="Escribe el título";lock()},2000)}}}
 document.querySelector("#dMi ol").insertAdjacentHTML("beforeend","<li>En Absoluta suena la banda sonora y, si a los 20 segundos no la tienes, sale un fotograma cada 5. Ahí puedes fallar y volver a probar.</li>");
 // quien ya ha probado algo no necesita que le metan prisa por no escribir
 {const antes=aviso;aviso=()=>{antes();if(esAbs(V)&&V.phase==="play"&&V.players.find(q=>q.id===me)?.no&&$("riesgo").classList.contains("ya")){const r=$("riesgo"),t=r.dataset.t||"";r.textContent=t;r.hidden=!t;r.classList.remove("ya")}}}
