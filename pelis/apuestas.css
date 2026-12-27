@@ -1,0 +1,24 @@
+/* elegir modo: Absoluta en grande y los submodos debajo */
+#posters{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:minmax(150px,1fr) auto auto auto;gap:9px;overflow:visible;margin:0;padding:4px 0;min-height:0;max-height:none}
+#posters::before{content:"Otros modos";grid-column:1/-1;order:1;font:800 18px/1 var(--ui);margin-top:4px}#puntos{display:none}
+.poster{transform:none;grid-column:1/-1}.poster[data-k=abs] b{font-size:46px}
+.poster.sub{order:2;grid-column:span 2;height:86px;padding:5px 4px 6px;border-width:4px;border-radius:16px}.poster.sub:nth-child(n+5){grid-column:span 3}
+.poster.sub span{display:none}.poster.sub b,.poster.sub[data-k=games] b{order:1;font-size:15px;line-height:1;-webkit-text-stroke-width:5px}#posters .poster.sub .mono{margin:0 0 2px;max-height:48px}
+.poster.sub[aria-pressed=true]::after{width:24px;height:24px;right:4px;top:4px;bottom:auto}
+/* apuestas */
+#duelo.apuesta strong{font:800 27px/1 var(--ui);background:var(--ink);color:#fff;border-radius:10px;padding:4px 12px 5px;margin-top:4px}#duelo.apuesta [aria-pressed=true] strong{background:#fff;color:var(--ink)}
+#duelo.apuesta small{font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:anywhere}#duelo.grande.apuesta .mono{width:min(24vw,104px)}
+#apues{display:grid;gap:8px;font-weight:700}#apues p{line-height:1.2}#apues .palanca button{font-variant-numeric:tabular-nums}
+#cobro{background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;font-weight:700;overflow-wrap:anywhere}
+/* sabotajes */
+#dSab{padding:18px 14px;gap:10px}#dSab h2{text-align:center}#sabP{font-weight:700;line-height:1.2;text-align:center}
+#sabQ{display:flex;gap:8px;overflow-x:auto;justify-content:safe center;padding:3px}#sabQ button{flex:0 0 78px;border:4px solid var(--ink);border-radius:16px;padding:5px 4px 7px;display:grid;justify-items:center;line-height:1.05;font-size:15px;align-content:start}#sabQ .mono{width:46px}#sabQ b{overflow-wrap:anywhere;max-width:100%}#sabQ small{font-size:13px}#sabQ [aria-pressed=true]{background:var(--maiz)}#sabQ :disabled{opacity:.45}
+#sabA{display:grid;gap:6px}#sabA button{display:grid;grid-template-columns:36px 1fr auto;gap:9px;align-items:center;text-align:left;background:#e3e7f0;border-radius:14px;padding:6px 10px;min-height:52px}#sabA i{font:normal 27px/1 var(--ui)}#sabA span{font-size:15px;line-height:1.15}#sabA b{display:block;font-size:18px}#sabA strong{font-size:19px}#sabA :disabled{opacity:.45}#sabA button:not(:disabled):active{background:var(--maiz)}
+#golpe{position:fixed;z-index:19;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 76px);max-width:480px;margin:auto;background:#d3122f;color:#fff;border:4px solid #fff;border-radius:18px;padding:10px 14px;font:800 21px/1.15 var(--ui);text-align:center;pointer-events:none;overflow-wrap:anywhere;animation:pum .3s}
+#tapa{position:fixed;inset:60px 0 0;z-index:10;pointer-events:none}#tapa button{position:absolute;width:30vw;max-width:170px;transform:rotate(var(--g));pointer-events:auto}#tapa svg{display:block;width:100%}
+#negro{position:fixed;inset:0;z-index:18;background:#000;display:grid;place-items:center;color:#555;font-size:60px}
+#bSab{white-space:nowrap}.pu .m.y .ic{color:#fff}.caja{position:relative}#hielo{position:absolute;inset:-3px;z-index:3;background:#bfe9ff;color:var(--ink);border:4px solid #fff;border-radius:18px;display:grid;place-items:center;font:800 23px/1 var(--ui)}
+.sab-ciego #aIn{color:#0000;text-shadow:none;caret-color:var(--ink);background:repeating-linear-gradient(45deg,#fff 0 12px,#dfe3ee 12px 24px)}.sab-ciego #aIn::placeholder{color:var(--ink)}
+.sab-tiembla #s-game{animation:terre .17s linear infinite}@keyframes terre{0%,100%{transform:none}25%{transform:translate(-9px,5px) rotate(-1.6deg)}50%{transform:translate(7px,-7px) rotate(1.200deg)}75%{transform:translate(8px,6px) rotate(-.8deg)}}
+.sab-reves #s-game{transform:rotate(180deg)}
+@media(max-height:700px){#posters{grid-template-rows:minmax(110px,1fr) auto auto auto;gap:7px}.poster[data-k=abs] b{font-size:40px;margin:auto 0}#posters .poster[data-k=abs] .mono{display:none}.poster.sub{height:66px}#posters .poster.sub .mono{max-height:32px}.poster.sub b,.poster.sub[data-k=games] b{font-size:14px}#posters::before{font-size:16px;margin:0}#duelo.grande.apuesta .mono{width:70px}#duelo.apuesta strong{font-size:21px}#fuera{gap:4px;padding:0}#fuera h2{font-size:28px}#sabA button{min-height:46px;padding:3px 9px}}
