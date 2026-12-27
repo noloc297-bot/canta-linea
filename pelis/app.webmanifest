@@ -1,0 +1,20 @@
+{
+  "id": "/canta-linea/pelis/",
+  "name": "Último Fotograma",
+  "short_name": "Fotograma",
+  "description": "Adivina la película antes que tus amigos.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2bc4b6",
+  "theme_color": "#2bc4b6",
+  "categories": ["games"],
+  "icons": [
+    {"src": "https://wsrv.nl/?url=noloc297-bot.github.io/canta-linea/pelis/icono.svg&w=192&h=192&output=png", "sizes": "192x192", "type": "image/png"},
+    {"src": "https://wsrv.nl/?url=noloc297-bot.github.io/canta-linea/pelis/icono.svg&w=512&h=512&output=png", "sizes": "512x512", "type": "image/png"},
+    {"src": "https://wsrv.nl/?url=noloc297-bot.github.io/canta-linea/pelis/icono.svg&w=512&h=512&output=png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+    {"src": "icono.svg", "sizes": "any", "type": "image/svg+xml"}
+  ]
+}
