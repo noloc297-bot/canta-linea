@@ -15,8 +15,8 @@ function paquete(h){const s=salaDe(S.sala);
  N.cfg.plays=1;N.when=Date.now();if(N.phase!=="lobby"&&N.phase!=="end"&&N.players.filter(p=>!p.out).length<2)N.phase="end";
  return{o,j:s?.j,de:myName()}}function cede(){const h=heredero();if(!h)return;if(S.pend){cobra(salaDe(S.sala));guardaSalas()}try{conns.get(h.id).send({t:"state",hereda:paquete(h)})}catch{}store.set("room",null)}
 {const antes=take;take=v=>{if(!v.hereda)return antes(v);if(role!=="guest")return;const{o,j,de}=v.hereda,c=o.S.code,p=peer;clearTimeout(retry);yt.pause();
- juntaSala({c,j});role=null;conn=peer=null;S=V=null;p?.destroy();net("Ahora la sala la llevas tú…");const k=++intento;
- setTimeout(()=>{if(k!==intento||role)return;host(c,o);note(corto(de,16)+" se ha ido. Ahora llevas tú la sala.")},1100)}}
+ juntaSala({c,j});role=null;conn=peer=null;S=V=null;p?.destroy();net("Un momento…");const k=++intento;
+ setTimeout(()=>{if(k!==intento||role)return;host(c,o);note(corto(de,16)+" se ha ido. La música suena ahora en tu móvil.")},1100)}}
 
 /* ---------- irse del todo: se avisa a la sala, y si no hay nadie se reintenta otro día ---------- */
 let bajas=store.get("bajas",[]);const guardaBajas=()=>store.set("bajas",bajas);
@@ -39,7 +39,7 @@ $("outY").onclick=()=>{$("dOut").close();cede();leave()};
 let deja="";const pregunta=c=>{const s=salaDe(c);deja=c;$("fueT").textContent=`¿Dejar ${s?.n||"la sala"}?`;$("fueM").textContent=`Se quita de tus salas y tú desapareces de su clasificación. Si algún día vuelves con el código ${c}, recuperas tu nivel.`;$("dFue").showModal()};
 $("outX").onclick=()=>{$("dOut").close();pregunta(enSala())};$("fueY").onclick=()=>{$("dFue").close();dejar(deja)};
 document.addEventListener("click",e=>{if(!e.target.closest("[data-sal]")||!$("dOut").open)return;const h=heredero(),c=enSala();$("outX").hidden=!c;
- $("outmsg").textContent=role==="host"?h?`La partida no se para: ${h.name} pasa a llevar la sala.`:"No queda nadie más dentro. La sala sigue guardada en Mis salas.":c?"Los demás siguen jugando. Puedes volver desde Mis salas.":"Puedes volver a entrar con el mismo código."});
+ $("outmsg").textContent=role==="host"?h?`Los demás siguen jugando. La música pasará a sonar en el móvil de ${h.name}.`:"No queda nadie más dentro. La sala sigue guardada en Mis salas.":c?"Los demás siguen jugando. Puedes volver desde Mis salas.":"Puedes volver a entrar con el mismo código."});
 // en la ficha de la sala, a la vista y no dentro de sus ajustes
 $("salQ").previousElementSibling.remove();$("salQ").hidden=true;$("salX").remove();
 $("salL").nextElementSibling.insertAdjacentHTML("afterend",'<button class="btn bl sec" id="salF">Salir de la sala</button>');$("salF").onclick=()=>pregunta(vista);
