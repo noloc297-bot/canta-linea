@@ -1,0 +1,25 @@
+/* modo Absoluta */
+body[data-m=abs]:not(.oscuro):not(.car){--bg:#ffc53a}
+.poster[data-k=abs] b{font-size:38px;color:#ffc53a}
+#deck #foto{overflow:hidden;background:#000}#foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 5s linear;animation:sale .35s}@keyframes sale{from{opacity:0;filter:brightness(4)}}
+#deck #falta{inset:auto 0 0;height:auto;margin:0;padding:6px 12px 8px;font:800 20px/1.1 var(--ui);background:#20204ae6;text-align:center;pointer-events:none}
+#carrete{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#000;border-radius:10px;padding:9px 8px;background-image:repeating-linear-gradient(90deg,#fff 0 7px,#0000 7px 15px),repeating-linear-gradient(90deg,#fff 0 7px,#0000 7px 15px);background-size:100% 4px;background-position:0 2px,0 calc(100% - 2px);background-repeat:no-repeat}
+#carrete i{aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#3a3a66;display:block}#carrete img{width:100%;height:100%;object-fit:cover;display:block}
+#aIn.no{animation:nono .4s;border-color:#d3122f}@keyframes nono{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+body[data-m=abs].oscuro #where{display:none}body[data-m=abs] #juega:has(#answer:not([hidden])) #pide{display:none}body[data-m=abs] #riesgo{font-size:17px;padding:4px 10px}body[data-m=abs] #pista{font-size:18px;padding:3px 10px}
+body[data-m=abs] .po:nth-child(2) div{background:#fff}body[data-m=abs] .pu.yo{outline-color:var(--ink)}
+/* el juego pasa solo */
+.btn.prox{flex-direction:column;gap:1px;position:relative;overflow:hidden;background:linear-gradient(90deg,#ffcb3d var(--p,0%),#fff 0)}.btn.prox:disabled{--c:#fff;--d:#c3cee3;color:var(--ink)}
+.btn.prox b{font:800 21px/1.1 var(--ui);font-variant-numeric:tabular-nums}.btn.prox small{font:700 15px/1.1 var(--ui)}
+#pausa{position:fixed;inset:0;z-index:12;background:#20204ad9;display:grid;place-items:center;padding:20px}#pausa>div{background:#fff;color:var(--ink);border:5px solid var(--ink);border-radius:26px;padding:24px 20px;width:min(100%,380px);display:grid;gap:14px}#pausa h2{font-size:44px}#pausa p{font-weight:700;overflow-wrap:anywhere}
+#s-game .barra{gap:6px}
+/* butacas */
+.as{isolation:isolate}.silla{aspect-ratio:1}.silla::before,.silla::after{display:none}.resp,.fren{position:absolute;left:0;top:0;width:100%;aspect-ratio:1;pointer-events:none}.resp{z-index:-1}.fren{z-index:1}
+.silla .mono{left:17%;width:66%;bottom:20%}.as span{position:relative;z-index:2;margin-top:-9%;max-width:100%;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:9px;padding:1px 8px 2px;font-size:15px}.as.tuya span{background:var(--maiz)}
+.as.vacia .silla{opacity:1}.as.vacia .resp,.as.vacia .fren{opacity:.4}.as.vacia .fren{transform:translateY(-7%)}.as.vacia span,.as.off span{opacity:.7}.as em{z-index:3;top:4px;right:0}
+.tiembla .fren,.tiembla .resp{animation:tiembla .28s linear infinite}.tiembla{--t:#d3122f!important}
+.sala{gap:12px 6px}.sala.patio{padding:10px 0 12px}
+.as .bocadillo{position:absolute;z-index:4;left:50%;top:-16%;width:62%;aspect-ratio:1;display:grid;place-items:center;font:normal calc(var(--s,76px)*.38)/1 var(--ui);background:#fff;border:3px solid var(--ink);border-radius:50% 50% 50% 12%;animation:bocata 3.2s forwards}@keyframes bocata{0%{transform:scale(0)}8%{transform:scale(1.25)}14%,88%{transform:none;opacity:1}100%{transform:translateY(-14px);opacity:0}}
+.emos{display:flex;justify-content:center;gap:2px;align-self:center;background:#fff;border:4px solid var(--ink);border-radius:30px;padding:2px 6px;max-width:100%}.emos button{flex:0 1 44px;height:44px;font-size:25px;line-height:1}.emos button:active{transform:scale(1.35)}
+#vuelo{position:fixed;inset:0;z-index:14;pointer-events:none;overflow:hidden}#vuelo p{position:absolute;bottom:90px;margin:0;display:grid;justify-items:center;font-size:54px;line-height:1;animation:vuela 2.6s ease-out forwards}#vuelo small{font:800 15px/1.2 var(--ui);background:var(--ink);color:#fff;border-radius:8px;padding:1px 8px}@keyframes vuela{0%{transform:scale(.2)}12%{transform:scale(1.2)}100%{transform:translateY(-55vh);opacity:0}}
+@media(max-height:700px){.emos button{height:38px;font-size:22px}#carrete{padding:7px 6px}.btn.prox b{font-size:18px}}
