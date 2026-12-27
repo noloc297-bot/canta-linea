@@ -37,11 +37,11 @@ const DEF={mode:"cine",clue:"mix",lang:"",secs:25,first:3,next:2,plays:1,far:0,h
 let used=store.get("used",[]),bad=new Set();
 const pid=(()=>{let p=store.get("pid","");if(!p){p=Math.random().toString(36).slice(2,12);store.set("pid",p)}return p})();
 const inDec=s=>S.cfg.decs.includes(Math.max(1950,Math.floor(s.y/10)*10));
-const todo=k=>(k==="img"?S.cfg.mode==="games"?GCLIPS:CLIPS:k==="music"?S.cfg.mode==="games"?GAMES:SCORES:SONGS.filter(s=>!S.cfg.lang||s.l===S.cfg.lang)).filter(inDec);
+const todo=k=>(k==="abs"?ABS:k==="img"?S.cfg.mode==="games"?GCLIPS:CLIPS:k==="music"?S.cfg.mode==="games"?GAMES:SCORES:SONGS.filter(s=>!S.cfg.lang||s.l===S.cfg.lang)).filter(inDec);
 // en Subiendo: fácil hasta que cae el primero, normal hasta que cae el segundo y difícil desde ahí
 const nivelDe=r=>S.cfg.lv<4?S.cfg.lv:S.solo?(r<4?1:r<8?2:3):r<=S.cfg.first?1:r<=S.cfg.first+S.cfg.next?2:3;
-const pool=k=>{const a=todo(k),l=S.cfg.lv<4?NIV[S.cfg.lv].de:S.phase==="lobby"?[1,2,3]:[S.lv],b=a.filter(s=>l.includes(nivel(s)));return b.length?b:a};
-const kinds=()=>S.cfg.mode==="songs"?["song"]:S.cfg.clue==="mix"?["music","img"]:[S.cfg.clue];
+const pool=k=>{const a=todo(k),l=k==="abs"&&(S.cfg.lv<4?S.cfg.lv:S.lv)>1?[1,2,3]:S.cfg.lv<4?NIV[S.cfg.lv].de:S.phase==="lobby"?[1,2,3]:[S.lv],b=a.filter(s=>l.includes(nivel(s)));return b.length?b:a};
+const kinds=()=>S.cfg.mode==="abs"?["abs"]:S.cfg.mode==="songs"?["song"]:S.cfg.clue==="mix"?["music","img"]:[S.cfg.clue];
 
 /* ---------- ANFITRIÓN ---------- */
 const P=id=>S.players.find(p=>p.id===id),alive=()=>S.players.filter(p=>!p.out);
@@ -133,7 +133,7 @@ function connect(){clearTimeout(retry);conn=null;try{peer?.destroy()}catch{}
  my.on("open",()=>{const c=my.connect(PRE+joinCode);
   c.on("open",()=>{conn=c;lastRx=Date.now();c.send({t:"join",id:pid,name:myName(),ch:myCh()})});
   c.on("data",m=>{lastRx=Date.now();if(m?.t==="state"){if(net.on)net("");tries=0;take(m)}else if(m?.t==="hop")hop(m.id)});c.on("close",()=>again())});
- my.on("error",e=>{if(e.type==="peer-unavailable"&&!V&&tries>=1){leave();err("No encuentro la sala "+joinCode+". Comprueba el código y que el anfitrión la tenga abierta.");return}again(e.type==="peer-unavailable"?"Buscando la sala…":"")});
+ my.on("error",e=>{if(e.type==="peer-unavailable"&&!V&&tries>=1){leave();err("No encuentro la sala "+joinCode+". Comprueba el código y que haya alguien dentro.");return}again(e.type==="peer-unavailable"?"Buscando la sala…":"")});
  retry=setTimeout(()=>{if(!conn)again("Cuesta conectar. Si seguís así, probad con otra wifi o con datos.",500)},12000)}
 setInterval(()=>{if(role!=="guest"||!conn)return;if(Date.now()-lastRx>13000){conn=null;tries++;connect();return}try{conn.send({t:"ping"})}catch{}},4000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)return;if(role)awake();if(role==="guest"&&conn&&Date.now()-lastRx>7000){tries++;connect()}});
