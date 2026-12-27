@@ -1,0 +1,19 @@
+/* pantalla de título: se abre el telón, cae el cartel y el reparto espera en el escenario */
+#titulo{position:fixed;inset:0;z-index:10;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--bg);padding-top:max(20px,env(safe-area-inset-top));isolation:isolate;user-select:none;-webkit-user-select:none}
+#titulo::before{content:"";position:absolute;z-index:-1;left:50%;top:42%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#ffffff2b 0 9deg,#0000 9deg 18deg);animation:gira 90s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
+#titulo .cartel{margin-top:auto;font-size:clamp(40px,min(12.6vw,11vh),104px);animation:cae .8s .45s cubic-bezier(.3,1.5,.5,1) backwards}@keyframes cae{from{transform:translateY(-90vh) rotate(9deg)}}
+#titulo .cartel::after{animation:luces 1s steps(2) infinite}@keyframes luces{to{border-color:#fff3c4}}
+#toca{margin:auto 0;padding:12px 26px;font:800 clamp(24px,6.6vw,34px)/1.1 var(--ui);color:var(--ink);animation:late 1.3s 1.6s ease-in-out infinite alternate}@keyframes late{to{transform:scale(1.09)}}
+#reparto{width:100%;display:flex;justify-content:center;align-items:flex-end;position:relative;padding:0 4px max(7vh,calc(env(safe-area-inset-bottom) + 14px));flex:none}
+#reparto::before{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:52%;background:linear-gradient(var(--rojo) 0 14px,var(--rojo2) 14px);border-top:5px solid var(--ink)}
+#reparto div{flex:none;width:min(22vw,17vh,170px);margin:0 max(-5vw,-22px);animation:sube .5s calc(.8s + var(--i)*.09s) cubic-bezier(.3,1.5,.5,1) backwards}#reparto div:nth-child(3){width:min(46vw,27vh,250px);z-index:1}@keyframes sube{from{transform:translateY(130%)}}
+#reparto .mono{animation:brinco 5s calc(2s + var(--i)*1s) infinite}@keyframes brinco{0%,12%,100%{transform:none}2%{transform:scale(1.1,.86)}6%{transform:translateY(-20%) scale(.95,1.07)}10%{transform:scale(1.07,.92)}}
+#titulo .telon{position:absolute;z-index:3;top:0;bottom:0;width:51%;animation:abre-iz .8s .2s cubic-bezier(.6,0,.3,1) backwards;box-shadow:0 0 0 5px var(--ink)}
+#titulo .telon.iz{left:0;transform:translateX(-104%)}#titulo .telon.de{right:0;transform:translateX(104%);animation-name:abre-de}
+@keyframes abre-iz{from{transform:none}}@keyframes abre-de{from{transform:none}}
+#titulo.cierra .telon{animation:none;transform:none;transition:transform .42s cubic-bezier(.5,0,.6,1)}
+#titulo.pasa{background:none;pointer-events:none}#titulo.pasa::before,#titulo.pasa>:not(.telon){visibility:hidden}
+#titulo.pasa .telon{animation:none;transition:transform .5s cubic-bezier(.5,0,.4,1)}
+#bIns{padding:0 14px 5px;font-size:18px}
+#insPasos{gap:10px;font-size:18px}#insPasos .ic{width:1.3em;height:1.3em;vertical-align:-.3em;stroke-width:2.4}#insNota{font-size:16px}#insNota:empty{display:none}
+@media(max-width:360px){#bIns .ic{display:none}}
