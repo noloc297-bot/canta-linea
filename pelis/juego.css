@@ -1,0 +1,23 @@
+/* partida: una orden grande, la pantalla y una sola cosa que tocar */
+#pasos,#where,#pide,#fallo .nota,#carrete{display:none!important}
+#tit{flex:1;font:800 22px/1 var(--ui)}
+#s-game{gap:12px}#orden{font-size:clamp(28px,8.6vw,40px);line-height:1.05;margin-top:-4px;overflow-wrap:anywhere}#orden.bien{color:#0c6b3c}body[data-m=music] #orden.bien,body[data-m=games] #orden.bien,body[data-m=songs] #orden.bien,body[data-m=img] #orden.bien{color:inherit}
+body[data-f=knock] #orden,body[data-f=end] #orden{display:none}
+/* el reproductor tiene que existir siempre, aunque no se vea, para que pueda sonar */
+#s-game[hidden]{display:flex!important;position:fixed;left:0;top:0;width:320px;height:200px;min-height:0;overflow:hidden;visibility:hidden;pointer-events:none;z-index:-1}
+.guiando #deck{position:absolute;left:0;top:0;width:320px;opacity:0;pointer-events:none;z-index:-1}
+#guia{list-style:none;padding:0;display:grid;gap:10px;margin:auto 0;text-align:left}#guia li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:20px;padding:10px 14px;font:800 20px/1.15 var(--ui)}
+#guia .ic{width:52px;height:52px;padding:11px;border-radius:50%;background:var(--maiz);border:3px solid var(--ink)}
+#sono{position:fixed;inset:0;z-index:11;background:var(--ink);color:#fff;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px}#sono .ic{width:150px;height:150px;padding:34px;border-radius:50%;background:var(--rojo);border:6px solid #fff;animation:late 1s infinite}@keyframes late{50%{transform:scale(1.08)}}#sono b{font:400 38px/1.1 var(--ro)}
+#tiempo{height:38px;border:3px solid #fff}#vale{font-size:20px}
+.caja .btn{width:auto;min-width:104px;padding:2px 14px 9px;font-size:21px}.caja input{padding:4px 10px}
+#pista{letter-spacing:.1em}
+#riesgo{font-size:18px;padding:5px 12px;border-width:3px!important}
+#bajo{gap:10px;justify-items:center;background:linear-gradient(#0000,var(--bg) 12px)}#bajo .emos{align-self:auto;justify-self:center}#ctl{width:100%;display:grid;gap:8px}
+/* resultado: primero cómo te ha ido, luego qué era, luego la tabla */
+body[data-f=reveal] #deck{aspect-ratio:16/7}
+body[data-f=reveal] .entrada{padding:10px 26px}.entrada b{font-size:27px}
+#cola{font:800 19px/1.15 var(--ui);margin-top:4px}
+.pu{grid-template-columns:22px 42px 1fr auto auto;min-height:58px;padding:5px 12px;font-size:19px}.pu .mono{width:42px}.pu .m .ic{width:20px;height:20px;color:#b3122a}
+#pausa .btn.sec{justify-self:stretch;width:100%}
+@media(max-height:700px){#s-game{gap:9px}#orden{font-size:27px}.oscuro #deck{align-self:center;width:min(100%,46vh)}#guia li{font-size:17px;padding:6px 12px;grid-template-columns:42px 1fr}#guia .ic{width:42px;height:42px;padding:8px}.caja input,.caja .btn{min-height:54px}#tiempo{height:32px}#bajo{gap:6px}body[data-f=reveal] #deck{aspect-ratio:16/4}.entrada b{font-size:22px}body[data-f=reveal] .entrada{padding:6px 24px}.entrada span{font-size:14px;display:block;line-height:1.15}#cola{font-size:17px;margin:0}#tabla{gap:5px}.pu{min-height:50px;padding:2px 10px}.pu .mono{width:36px}}
