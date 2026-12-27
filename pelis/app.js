@@ -30,9 +30,10 @@ function judge(ans,s){const g=norm(ans||"");if(!g)return false;
  return o.some(x=>near(g,x)||x.length>=5&&g.includes(x)&&g.length<=x.length*1.6&&nums(g)===nums(x))}
 
 /* ---------- estado ---------- */
+// far: jugáis a distancia, la música suena en todos los dispositivos
 let role=null,S=null,V=null,me=null,cur=null,peer=null;
 const conns=new Map(),DEC=[1950,1960,1970,1980,1990,2000,2010,2020];
-const DEF={mode:"cine",clue:"mix",lang:"",secs:25,first:3,next:2,plays:1,decs:DEC};
+const DEF={mode:"cine",clue:"mix",lang:"",secs:25,first:3,next:2,plays:1,far:0,decs:DEC};
 let used=store.get("used",[]),bad=new Set();
 const pid=(()=>{let p=store.get("pid","");if(!p){p=Math.random().toString(36).slice(2,12);store.set("pid",p)}return p})();
 const inDec=s=>S.cfg.decs.includes(Math.max(1950,Math.floor(s.y/10)*10));
@@ -43,34 +44,38 @@ const kinds=()=>S.cfg.mode==="songs"?["song"]:S.cfg.clue==="mix"?["music","img"]
 const P=id=>S.players.find(p=>p.id===id),alive=()=>S.players.filter(p=>!p.out);
 const rank=L=>[...L].sort((a,b)=>(a.out||1e9)<(b.out||1e9)?1:(a.out||1e9)>(b.out||1e9)?-1:b.pts-a.pts||a.tot-b.tot);
 function view(){const rev=["reveal","knock","end"].includes(S.phase),pl=S.phase==="play";
- return{t:"state",code:S.code,phase:S.phase,cfg:{mode:S.cfg.mode,secs:S.cfg.secs,img:S.cfg.mode==="cine"&&S.cfg.clue!=="music"},round:S.round,left:S.left,take:S.take,clue:S.clue,el:pl?Date.now()-S.t0:0,
- vid:S.clue==="img"&&S.at!=null&&["load","play","reveal"].includes(S.phase)?{id:cur.id,at:S.at}:null,
- item:rev&&cur?{t:cur.t,f:cur.f,by:cur.by,y:cur.y}:null,last:S.last,tie:S.tie,
- players:rank(S.players).map(p=>({id:p.id,name:p.name,on:p.on,out:p.out,pts:p.pts,fin:p.fin,ok:rev?p.ok:null,ms:rev?p.ms:null,gain:rev?p.gain:null,ans:rev?p.ans:null}))}}
+ return{t:"state",code:S.code,phase:S.phase,cfg:{mode:S.cfg.mode,secs:S.cfg.secs,far:+S.cfg.far||0,img:S.cfg.mode==="cine"&&S.cfg.clue!=="music"},round:S.round,left:S.left,take:S.take,clue:S.clue,el:pl?Date.now()-S.t0:0,
+ vid:(S.clue==="img"||S.cfg.far)&&S.at!=null&&["load","play","reveal"].includes(S.phase)?{id:cur.id,at:S.at}:null,
+ item:rev&&cur?{t:cur.t,f:cur.f,by:cur.by,y:cur.y}:null,last:S.last,tie:S.tie,more:!!S.more,
+ players:rank(S.players).map(p=>({id:p.id,name:p.name,on:p.on,out:p.out,pts:p.pts,fin:p.fin,snd:p.snd||0,rdy:p.rdy===S.take,ok:rev?p.ok:null,ms:rev?p.ms:null,gain:rev?p.gain:null,ans:rev?p.ans:null}))}}
 function pub(){const v=view();for(const c of conns.values())if(c.open)try{c.send(v)}catch{}
  S.when=Date.now();store.set("room",{S,cur});take(v)}
 function addPlayer(id,name){let p=P(id);if(p){p.on=true;if(name)p.name=name;return}
  const n=S.players.filter(q=>q.name===name).length;
  S.players.push({id,name:n?name.slice(0,13)+" "+(n+1):name,on:true,out:S.phase==="lobby"?0:.5,pts:0,tot:0,ans:"",ms:0,ok:false,gain:0,fin:false,t0:0,rdy:0})}
 function onMsg(id,m){const p=P(id);if(!S||!p||!m||typeof m!=="object"||m.take!==S.take)return;
- if(m.t==="rdy"){p.rdy=S.take;if(S.phase==="play"&&!p.t0)p.t0=Date.now();else if(S.phase==="load")tryGo()}
+ if(m.t==="rdy"){p.rdy=S.take;if(S.phase==="play"&&!p.t0)p.t0=Date.now();else if(S.phase==="load"){tryGo();if(S.phase==="load")pub()}}
+ else if(m.t==="snd"){if(!p.snd){p.snd=1;pub()}}
+ else if(m.t==="bad"&&S.phase==="load")broken();
  else if(m.t==="ans"&&S.phase==="play"&&!p.fin&&!p.out){const lim=S.cfg.secs*1000,e=Date.now()-(p.t0||S.t0);
   p.ans=String(m.v??"").slice(0,80);p.ms=Math.round(Math.min(lim,Math.max(+m.ms||0,e-1500,100)));p.fin=true;pub();tick()}}
 function startGame(){if(!S.cfg.plays)S.players=S.players.filter(p=>p.id!=="host");else if(!P("host"))addPlayer("host",store.get("name","")||"Anfitrión");
- S.players=S.players.filter(p=>p.on);S.players.forEach(p=>Object.assign(p,{out:0,pts:0,tot:0,fin:false,ok:false}));
+ S.players=S.players.filter(p=>p.on);S.players.forEach(p=>Object.assign(p,{out:0,pts:0,tot:0,fin:false,ok:false,snd:0}));
  S.solo=S.players.length<2;S.round=0;S.left=S.cfg.first;S.titles=[];S.last=null;S.tie=false;cur=null;S.phase="ready";pub();yt.load()}
 function pick(){const ks=kinds().map(k=>[k,pool(k).filter(s=>!bad.has(s.id)&&!S.titles.includes(s.t))]).filter(x=>x[1].length);if(!ks.length)return false;
  const[k,a]=ks[rnd(ks.length)];let b=a.filter(s=>!used.includes(s.id));if(!b.length){const ids=new Set(a.map(s=>s.id));used=used.filter(i=>!ids.has(i));b=a}
  cur=b[rnd(b.length)];S.clue=k;used.push(cur.id);store.set("used",used);S.titles.push(cur.t);return true}
 let fails=0;
 function newRound(again){if(!pick()){S.titles=[];if(!pick()){note("No queda nada con esos filtros.");return}}
- if(!again){S.round++;S.left--}S.take++;S.phase="load";S.at=null;S.t0=0;S.hr=0;S.last=null;S.tie=false;if(S.clue==="img"){S.at=cur.ok[rnd(cur.ok.length)];yt.pause()}
+ if(!again){S.round++;S.left--}S.take++;S.phase="load";S.at=null;S.t0=0;S.hr=0;S.last=null;S.tie=false;S.more=false;if(S.clue==="img"){S.at=cur.ok[rnd(cur.ok.length)];yt.pause()}else S.at=cur.st>=0?cur.st:25+rnd(40);
  S.players.forEach(p=>Object.assign(p,{ans:"",ms:0,ok:false,gain:0,fin:false,t0:0}));
- pub();if(S.clue!=="img"){S.from=cur.st>=0?cur.st:25+rnd(40);yt.music(cur.id,S.from)}}
+ pub();if(S.clue!=="img"&&!S.cfg.far)yt.music(cur.id,S.at,S.take)}
 function broken(){bad.add(cur.id);if(++fails>7){fails=0;bad.clear();S.round--;S.left++;S.phase="ready";pub();note("YouTube no está dejando cargar las pistas. Revisa la conexión y prueba otra vez.");return}newRound(true)}
-function tryGo(){if(S.phase!=="load"||S.clue!=="img"||!S.hr)return;
- if(Date.now()-S.hr>8000||alive().every(p=>!p.on||p.id==="host"||p.rdy===S.take))go()}
-function go(){if(S.phase!=="load")return;fails=0;S.phase="play";S.t0=Date.now();S.players.forEach(p=>p.t0=S.clue!=="img"||p.id==="host"||p.rdy===S.take?S.t0:0);pub()}
+// hay que esperar a que todos tengan la pista cargada: imagen siempre, música solo a distancia
+const waits=()=>S.clue==="img"||!!S.cfg.far;
+function tryGo(){if(S.phase!=="load"||!waits()||!S.hr)return;
+ if(Date.now()-S.hr>(S.clue==="img"?8000:25000)||alive().every(p=>!p.on||p.id==="host"||p.rdy===S.take))go()}
+function go(){if(S.phase!=="load")return;fails=0;S.phase="play";S.t0=Date.now();S.players.forEach(p=>p.t0=!waits()||p.id==="host"||p.rdy===S.take?S.t0:0);pub()}
 function tick(){if(role!=="host"||!S)return;if(S.phase==="load")return tryGo();if(S.phase!=="play")return;const n=Date.now(),lim=S.cfg.secs*1000;
  if(alive().every(p=>!p.on||p.fin||n>(p.t0||S.t0+9000)+lim+1200)&&(alive().some(p=>p.on)||n>S.t0+lim))reveal()}
 const score=(p,ok)=>{const lim=S.cfg.secs*1000;p.pts-=p.gain;p.ok=ok;p.gain=ok?500+Math.round(500*(1-p.ms/lim)):0;p.pts+=p.gain};
@@ -99,20 +104,26 @@ function openHost(tries){const my=peer=new Peer(PRE+S.code,window.__PEER||{});
 function drop(id){const p=S&&P(id);if(!p)return;p.on=false;if(S.phase==="lobby")S.players=S.players.filter(q=>q!==p);pub();tick()}
 setInterval(()=>{if(role!=="host"||!S)return;const n=Date.now();for(const[id,c]of conns)if(n-(c.seen||n)>16000){conns.delete(id);c.close();drop(id)}tick()},300);
 
-/* ---------- YouTube: la música suena solo en el anfitrión ---------- */
+/* ---------- YouTube: la música suena en el anfitrión y, a distancia, en todos ---------- */
 const yt={p:null,ok:false,job:null,
- load(){if(this.asked)return;this.asked=true;window.onYouTubeIframeAPIReady=()=>{this.p=new YT.Player("ytbox",{width:"100%",height:"100%",playerVars:{controls:0,playsinline:1,rel:0,disablekb:1,fs:0,iv_load_policy:3,origin:location.origin},events:{onReady:()=>{this.ok=true;const j=this.job;if(j)this.run(j)},onError:()=>{if(role==="host"&&S?.phase==="load")broken()},onStateChange:e=>$("vinyl").classList.toggle("spin",e.data===1)}})};
+ load(){if(this.asked)return;this.asked=true;window.onYouTubeIframeAPIReady=()=>{this.p=new YT.Player("ytbox",{width:"100%",height:"100%",playerVars:{controls:0,playsinline:1,rel:0,disablekb:1,fs:0,iv_load_policy:3,origin:location.origin},events:{onReady:()=>{this.ok=true;const j=this.job;if(j)this.run(j)},onError:()=>{if(role==="host"&&S?.phase==="load")broken();else if(role==="guest"&&V?.phase==="load"&&this.job?.k==="far")send({t:"bad",take:V.take})},onStateChange:e=>$("vinyl").classList.toggle("spin",e.data===1)}})};
   const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{this.asked=false;note("No se ha podido cargar YouTube. Revisa la conexión.")};document.head.append(s)},
- run(j){this.job=j;this.load();if(!this.ok)return;j.go=Date.now();try{j.k==="music"?(this.p.unMute(),this.p.setVolume(100)):this.p.mute()}catch{}this.p.loadVideoById({videoId:j.id,startSeconds:j.at})},
- music(id,at){this.run({k:"music",id,at,take:S.take})},
+ run(j){this.job=j;this.load();if(!this.ok)return;j.go=Date.now();try{this.p.unMute();this.p.setVolume(100)}catch{}this.p[j.k==="test"?"cueVideoById":"loadVideoById"]({videoId:j.id,startSeconds:j.at})},
+ music(id,at,take){this.run({k:"music",id,at,take})},
+ far(id,at,take){this.run({k:"far",id,at,take})}, // carga, se para y espera a que todos estén listos
+ test(){this.run({k:"test",id:"GvQkl7qa6RQ",at:0,take:-1})}, // tocar el disco una vez deja sonar al móvil
  pause(){this.job=null;try{this.p?.pauseVideo?.()}catch{}},
  more(){try{this.p.unMute();this.p.playVideo()}catch{}}};
-setInterval(()=>{const j=yt.job;if(!j||!yt.ok)return;let st,t,d;try{st=yt.p.getPlayerState();t=yt.p.getCurrentTime();d=yt.p.getDuration();if(yt.p.getVideoData?.().video_id&&yt.p.getVideoData().video_id!==j.id)return}catch{return}
- if(!j.hint&&st!==1&&Date.now()-j.go>6000){j.hint=1;V&&render()}
- if(j.k==="music"){if(st===1&&S?.phase==="load"&&j.take===S.take&&Math.abs(t-j.at)<6)go();else if(st===0&&S?.phase==="play")yt.p.seekTo(j.at)}},100);
+setInterval(()=>{const j=yt.job;if(!j||!yt.ok)return;let st,t;try{st=yt.p.getPlayerState();t=yt.p.getCurrentTime();if(yt.p.getVideoData?.().video_id&&yt.p.getVideoData().video_id!==j.id)return}catch{return}
+ if(!j.hint&&st!==1&&T.ready!==j.take&&Date.now()-j.go>(j.k==="far"?3000:6000)){j.hint=1;V&&render()}
+ if(j.k==="music"){if(st===1&&S?.phase==="load"&&j.take===S.take&&Math.abs(t-j.at)<6)go();else if(st===0&&S?.phase==="play")yt.p.seekTo(j.at)}
+ else if(j.k==="far"){if(st===1&&Math.abs(t-j.at)<6&&T.ready!==j.take){if(V?.phase==="load")yt.p.pauseVideo();shown(j.take)}
+  else if(V?.phase==="play"&&T.ready===j.take){if(st===0)yt.p.seekTo(j.at);else if((st===2||st===5)&&Date.now()-(j.kick||0)>700){j.kick=Date.now();yt.p.playVideo()}}}
+ else if(j.k==="test"&&st===1&&!j.ok){j.ok=1;setTimeout(()=>{if(yt.job===j)yt.pause();T.snd=true;send({t:"snd",take:V?.take});V&&render()},1200)}},100);
 
 /* ---------- mi pantalla ---------- */
-const T={load:0,ready:0,play:0,t0:0,fin:false};
+const T={load:0,ready:0,play:0,t0:0,fin:false,snd:false,more:0};
+const smooth=()=>document.body.classList.contains("car")?"auto":"smooth";
 // la imagen se carga tapada; si no existe en grande, YouTube devuelve una miniatura gris de 120 px
 function photo(id,n,k,q="maxres",again=0){const m=new Image,next=()=>{if(T.load!==k)return;if(q==="maxres")photo(id,n,k,"hq");else if(again<4)setTimeout(()=>photo(id,n,k,"hq",again+1),900);else if(role==="host"&&S.phase==="load")broken()};
  m.onload=()=>{if(T.load!==k)return;if(m.naturalWidth<200)return next();$("pic").src=m.src;$("pic").hidden=false;shown(k)};m.onerror=next;m.src=`https://i.ytimg.com/vi/${id}/${q}${n}.jpg`}
@@ -120,43 +131,45 @@ function shown(k){if(!V||V.take!==k||T.ready===k)return;T.ready=k;if(role==="hos
  if(V.phase==="play"&&T.play===k&&!T.t0)T.t0=pc();send({t:"rdy",take:k});if(role==="host")tick();render()}
 function take(v){const pv=V;V=v;if($("room").hidden)show("room");$("code").textContent=v.code;
  const lob=v.phase==="lobby";$("lobby").hidden=!lob;$("game").hidden=lob;if(lob){renderLobby();return}
- if(v.vid&&T.load!==v.take&&v.phase!=="reveal"){T.load=v.take;photo(v.vid.id,v.vid.at,v.take)}
- if(v.phase==="play"&&T.play!==v.take){T.play=v.take;T.fin=false;$("aIn").value="";T.t0=v.clue!=="img"||T.ready===v.take?pc()-(v.el>1500?v.el:0):0;setTimeout(()=>{if(!$("answer").hidden)$("aIn").focus({preventScroll:true})},60)}
- if(pv?.phase!==v.phase&&["load","reveal","knock","end"].includes(v.phase))scrollTo({top:0,behavior:"smooth"});
- render()}
+ if(v.vid&&T.load!==v.take&&v.phase!=="reveal"){T.load=v.take;v.clue==="img"?(yt.pause(),photo(v.vid.id,v.vid.at,v.take)):yt.far(v.vid.id,v.vid.at,v.take)}
+ if(v.cfg.far){yt.load();if(v.phase==="ready"&&!T.snd&&yt.job?.k!=="test")yt.test();
+  if(v.phase==="reveal"&&v.more&&T.more!==v.take){T.more=v.take;yt.more()}else if(role!=="host"&&pv?.phase!==v.phase&&["reveal","knock","end"].includes(v.phase))yt.pause()}
+ if(v.phase==="play"&&T.play!==v.take){T.play=v.take;T.fin=false;$("aIn").value="";T.t0=v.clue!=="img"&&!v.cfg.far||T.ready===v.take?pc()-(v.el>1500?v.el:0):0;setTimeout(()=>{if(!$("answer").hidden&&!document.body.classList.contains("car"))$("aIn").focus({preventScroll:true})},60)}
+ if(pv?.phase!==v.phase&&["load","reveal","knock","end"].includes(v.phase))scrollTo({top:0,behavior:smooth()});
+ render();window.car?.say(pv,v)}
 function submit(auto){if(!V||V.phase!=="play"||T.fin||!T.t0)return;const v=$("aIn").value.trim();if(!v&&!auto)return;T.fin=true;send({t:"ans",take:V.take,v,ms:Math.round(pc()-T.t0)});$("aIn").blur();render()}
-setInterval(()=>{if(!V||V.phase!=="play")return;const lim=V.cfg.secs*1000,k=T.t0?Math.max(0,1-(pc()-T.t0)/lim):1;$("bar").firstElementChild.style.transform=`scaleX(${k})`;if(T.t0&&k===0)submit(true)},100);
+setInterval(()=>{if(!V||V.phase!=="play")return;const lim=V.cfg.secs*1000,k=T.t0?Math.max(0,1-(pc()-T.t0)/lim):1;$("bar").firstElementChild.style.transform=`scaleX(${document.body.classList.contains("car")?Math.ceil(k*5)/5:k})`;if(T.t0&&k===0)submit(true)},100);
 
-function render(){if(!V||V.phase==="lobby")return;const h=role==="host",v=V,ph=v.phase,p=v.players.find(q=>q.id===me),inn=p&&!p.out,A=v.players.filter(q=>!q.out),img=v.clue==="img",rev=ph==="reveal";
+function render(){if(!V||V.phase==="lobby")return;const h=role==="host",v=V,ph=v.phase,p=v.players.find(q=>q.id===me),inn=p&&!p.out,A=v.players.filter(q=>!q.out),img=v.clue==="img",rev=ph==="reveal",far=!!v.cfg.far&&!img,test=ph==="ready"&&!!v.cfg.far&&!T.snd;
  $("where").textContent=ph==="end"?"":(v.round?"Ronda "+v.round+". ":"")+(S?.solo?"":rev&&!v.left?"Toca eliminación.":["ready","knock"].includes(ph)||v.left?`${v.left===1?"Queda 1 ronda":"Quedan "+v.left+" rondas"} para la eliminación.`:"Al acabar esta ronda, el último se va fuera.");
  $("stage").hidden=ph==="end";$("final").hidden=ph!=="end";
  const see=img&&(ph==="play"||rev)&&T.ready===v.take;
- $("deck").hidden=!(ph==="load"||ph==="play"||rev&&(see||h&&!img));$("cover").hidden=see||rev&&h&&!img;$("disc").style.display=img?"none":"";$("pic").hidden=!see;
- if(!h)$("vinyl").classList.toggle("spin",ph==="play"&&!img);
- $("covmsg").textContent=img&&!see?"Preparando la imagen…":"";$("cover").style.gridTemplateRows=img?"1fr":"";
+ $("deck").hidden=!(test||ph==="load"||ph==="play"||rev&&(see||(h||far)&&!img));$("cover").hidden=see||rev&&(h||far)&&!img;$("disc").style.display=img&&!test?"none":"";$("pic").hidden=!see;
+ if(!h&&!v.cfg.far)$("vinyl").classList.toggle("spin",ph==="play"&&!img);
+ $("covmsg").textContent=img&&!see&&!test?"Preparando la imagen…":"";const tap=far&&yt.job?.k==="far"&&yt.job.hint&&T.ready!==v.take&&(ph==="load"||ph==="play");$("cover").style.gridTemplateRows=img?"1fr":"";
  $("song").hidden=!rev;if(v.item)$("song").innerHTML=`<p class="big">${esc(v.item.t)}</p><p>${v.item.f?esc(v.item.f)+", de ":""}${v.item.by?esc(v.item.by.join(", "))+". ":""}${+v.item.y}</p>`;
  let m="";const what=v.cfg.mode==="songs"?"¿Cómo se llama la canción?":"¿Qué película es?";
- if(ph==="ready")m=h?"":"El anfitrión va a empezar";else if(ph==="load")m="Preparados…";
+ if(test)m="Toca el disco para activar el sonido";else if(ph==="ready")m=h?"":"El anfitrión va a empezar";else if(tap)m="Si no suena en un momento, toca el disco";else if(ph==="load")m=T.ready===v.take&&(img||far)?"Listo. Esperando a los demás…":"Preparados…";
  else if(ph==="play")m=!p||p.out?"Estás fuera. Mira cómo siguen los demás.":T.fin?"Respuesta enviada":what;
  else if(rev)m=inn?(p.ok?"¡Acierto! +"+p.gain:"Esta vez no"):"";
  else if(ph==="knock")m=v.tie?"Empate en el último puesto. Una ronda más para desempatar.":esc(v.last)+" se va fuera";
  $("msg").innerHTML=m;$("msg").hidden=!m;$("bar").hidden=!(ph==="play"&&inn);
- const act=ph==="play"&&inn&&!T.fin&&(!img||see);$("answer").hidden=!act;$("aIn").placeholder=v.cfg.mode==="songs"?"Título de la canción":"Película";$("aIn").setAttribute("aria-label",what);lock();
+ const act=ph==="play"&&inn&&!T.fin&&(!img&&!far||T.ready===v.take);$("answer").hidden=!act;$("aIn").placeholder=v.cfg.mode==="songs"?"Título de la canción":"Película";$("aIn").setAttribute("aria-label",what);lock();
  if(ph==="end")$("final").innerHTML=S?.solo||v.players.length<2?`<p class="big">${v.players[0]?.pts||0} puntos</p><p>Partida de práctica terminada.</p>`:`<p style="font-size:20px">Gana la partida</p><p class="big">${esc(A[0]?.name||"")}</p><p>${v.last?esc(v.last)+" se queda en segundo puesto. ":""}${v.round} rondas.</p>`;
  if(ph==="end"&&h){const b=document.createElement("button");b.className="btn";b.style.marginTop="16px";b.textContent="Jugar otra vez";b.onclick=()=>{S.phase="lobby";S.players=S.players.filter(q=>q.on);S.players.forEach(q=>q.out=0);pub()};$("final").append(b)}
  // esta ronda: por orden de rapidez
  $("roundCard").hidden=!rev;if(rev)$("rlist").innerHTML=v.players.filter(q=>!q.out).sort((a,b)=>b.ok-a.ok||a.ms-b.ms).map((q,i)=>`<div class="pl"><span class="pos">${q.ok?i+1:"–"}</span><div class="who"><b>${esc(q.name)}${q.id===me?" (tú)":""}</b><p class="sub">${q.ok?sec(q.ms)+", +"+q.gain:q.ans?"Dijo: "+esc(q.ans):"Sin respuesta"}</p></div>${h?`<button class="v ${q.ok?"y":"n"}" data-ok="${esc(q.id)}" aria-label="Cambiar el resultado de ${esc(q.name)}">${q.ok?"Bien":"Mal"}</button>`:`<span class="v ${q.ok?"y":"n"}">${q.ok?"Bien":"Mal"}</span>`}</div>`).join("")+(h?`<p class="note">Si la corrección falla, toca Bien o Mal para cambiarla.</p>`:"");
- $("all").innerHTML=v.players.map((q,i)=>{const s=q.out?(q.out===.5?"Entró con la partida empezada":"Fuera en la ronda "+q.out):!q.on?"Desconectado":ph==="play"?(q.fin?"Ha respondido":"Pensando…"):A.length>1&&i===A.length-1&&v.round&&ph!=="end"?"En peligro":"";
+ $("all").innerHTML=v.players.map((q,i)=>{const s=q.out?(q.out===.5?"Entró con la partida empezada":"Fuera en la ronda "+q.out):!q.on?"Desconectado":ph==="play"?(q.fin?"Ha respondido":"Pensando…"):ph==="load"&&(img||far)?(q.rdy?"Listo":"Cargando…"):ph==="ready"&&v.cfg.far?(q.snd?"Con sonido":"Sin activar el sonido"):A.length>1&&i===A.length-1&&v.round&&ph!=="end"?"En peligro":"";
   return`<div class="pl${q.out?" out":s==="En peligro"?" risk":""}"><span class="pos">${i+1}</span><div class="who"><b>${esc(q.name)}${q.id===me?" (tú)":""}</b><p class="sub">${s}</p></div><span class="pts">${q.pts}</span></div>`}).join("");
- ctl()}
+ window.car?.draw();ctl()}
 function lock(){$("aOk").disabled=!$("aIn").value.trim()}
 function ctl(){const c=$("ctl");if(role!=="host"){c.hidden=true;return}const ph=V.phase;let b=[];
  if(ph==="ready")b=[[S.round?"Repetir la ronda":"Empezar la primera ronda",()=>newRound()]];
- else if(ph==="load")b=[["Poner otra",()=>newRound(true),1]];
+ else if(ph==="load"){b=[["Poner otra",()=>newRound(true),1]];if(waits()&&S.hr)b.unshift(["Empezar sin esperar más",go,1])}
  else if(ph==="play")b=[["Ver respuesta",reveal,1],["Poner otra",()=>newRound(true),1]];
- else if(ph==="reveal"){b=[S.left>0&&(alive().length>1||S.solo)?["Siguiente ronda",()=>newRound()]:[S.solo?"Terminar":"Ver quién se va",knock]];if(S.clue!=="img")b.push(["Seguir escuchando",()=>yt.more(),1])}
+ else if(ph==="reveal"){b=[S.left>0&&(alive().length>1||S.solo)?["Siguiente ronda",()=>newRound()]:[S.solo?"Terminar":"Ver quién se va",knock]];if(S.clue!=="img")b.push(["Seguir escuchando",()=>{if(S.cfg.far){S.more=true;pub()}else yt.more()},1])}
  else if(ph==="knock")b=[[S.tie?"Ronda de desempate":"Siguiente ronda",()=>newRound()]];
- c.hidden=!b.length;c.innerHTML=(ph==="load"&&yt.job?.hint&&S.clue!=="img"?"<p>Puede que esté saltando un anuncio. Si no suena, toca el vinilo.</p>":"")+b.map((x,i)=>`<button class="btn${x[2]?" alt":""}" data-b="${i}">${x[0]}</button>`).join("");
+ c.hidden=!b.length;c.innerHTML=(ph==="load"&&yt.job?.k==="music"&&yt.job.hint?"<p>Puede que esté saltando un anuncio. Si no suena, toca el vinilo.</p>":"")+b.map((x,i)=>`<button class="btn${x[2]?" alt":""}" data-b="${i}">${x[0]}</button>`).join("");
  c.querySelectorAll("[data-b]").forEach(e=>e.onclick=b[+e.dataset.b][1])}
 
 /* ---------- PARTICIPANTE ---------- */
@@ -180,7 +193,7 @@ function net(m){net.on=!!m;$("net").hidden=!m;$("net").textContent=m}
 let noteT=0;function note(m){net(m);clearTimeout(noteT);noteT=setTimeout(()=>net(""),9000)}
 function err(m){$("homeErr").hidden=!m;$("homeErr").textContent=m||""}
 function show(s){$("home").hidden=s!=="home";$("room").hidden=s!=="room"}
-function leave(){clearTimeout(retry);yt.pause();if(role==="guest")try{conn?.send({t:"bye"})}catch{}const p=peer;role=null;S=V=null;conn=peer=null;conns.clear();setTimeout(()=>p?.destroy(),300);net("");show("home");resumeBtn()}
+function leave(){clearTimeout(retry);yt.pause();T.load=T.ready=T.play=T.more=0;if(role==="guest")try{conn?.send({t:"bye"})}catch{}const p=peer;role=null;S=V=null;conn=peer=null;conns.clear();setTimeout(()=>p?.destroy(),300);net("");show("home");resumeBtn()}
 const link=c=>location.href.split("#")[0]+"#"+c;
 function qrHTML(code){const q=qrcode(0,"M");q.addData(link(code));q.make();return`<div id="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><p class="big codebig">${code}</p><button class="btn soft share">Compartir enlace</button>`}
 document.addEventListener("click",async e=>{const b=e.target.closest(".share");if(!b)return;const u=link(V.code);try{if(navigator.share){await navigator.share({title:"Último Fotograma",text:"Únete a mi sala "+V.code,url:u});return}}catch(x){if(x.name==="AbortError")return}try{await navigator.clipboard.writeText(u);b.textContent="Enlace copiado"}catch{b.textContent=u}});
@@ -189,7 +202,7 @@ function renderLobby(){const h=role==="host",pl=V?.players||[],k=h?S.code:"-";
  if($("qrcard").dataset.c!==k){$("qrcard").dataset.c=k;$("qrcard").innerHTML=h?`<h2>Escanead para entrar</h2>`+qrHTML(S.code):RULES}
  $("people").innerHTML=pl.map(p=>`<li class="${p.on?"":"off"}">${esc(p.name)}</li>`).join("");
  $("waitmsg").textContent=h?(pl.length?"":"Aún no hay nadie."):(V?"Ya estás dentro. Espera a que el anfitrión empiece.":"");
- $("cfg").hidden=!h;if(!h)return;
+ $("cfg").hidden=!h;if(!h)return;if($("farnote"))$("farnote").textContent=S.cfg.far?"La música suena a la vez en todos los dispositivos. Al empezar, cada uno toca el disco una vez para activar el sonido. Si estáis en una llamada, mejor con auriculares.":"La música suena solo en este dispositivo: sube el volumen. Las imágenes salen en todos.";
  document.querySelectorAll("#cfg .chips[data-k] button").forEach(b=>b.setAttribute("aria-pressed",String(S.cfg[b.parentNode.dataset.k])===b.dataset.v));
  document.querySelectorAll("#cfg [data-if]").forEach(f=>f.hidden=f.dataset.if!==S.cfg.mode);
  $("decs").innerHTML=DEC.map(d=>`<button data-d="${d}" aria-pressed="${S.cfg.decs.includes(d)}">${d===1950?"Antes de los 60":String(d).slice(2)+"s"}</button>`).join("");
