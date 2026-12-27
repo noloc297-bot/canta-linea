@@ -97,7 +97,7 @@ function take(v){const pv=V;V=v;if(v.phase==="lobby"){if(now!=="pick"||role!=="h
  if(v.vid&&T.load!==v.take&&v.phase!=="reveal"&&cargo(v)){T.load=v.take;v.clue==="img"?(yt.pause(),photo(v.vid.id,v.vid.at,v.take)):yt.far(v.vid.id,v.vid.at,v.take)}
  if(v.cfg.far){yt.load();if(v.phase==="ready"&&!T.snd&&yt.job?.k!=="test")yt.test();
   if(v.phase==="reveal"&&v.more&&T.more!==v.take){T.more=v.take;yt.more()}else if(role!=="host"&&pv?.phase!==v.phase&&["reveal","knock","end"].includes(v.phase))yt.pause()}
- if(v.phase==="play"&&T.play!==v.take){T.play=v.take;T.fin=false;$("aIn").value="";sug();T.t0=!cargo(v)||T.ready===v.take?pc()-(v.el>1500?v.el:0):0;setTimeout(()=>{if(!$("answer").hidden&&!document.body.classList.contains("car"))$("aIn").focus({preventScroll:true})},60)}
+ if(v.phase==="play"&&T.play!==v.take){T.play=v.take;T.fin=false;$("aIn").value="";$("aIn").classList.remove("no");sug();T.t0=!cargo(v)||T.ready===v.take?pc()-(v.el>1500?v.el:0):0;setTimeout(()=>{if(!$("answer").hidden&&!document.body.classList.contains("car"))$("aIn").focus({preventScroll:true})},60)}
  if(pv?.phase!==v.phase){if(["load","reveal","knock","end"].includes(v.phase))scrollTo({top:0,behavior:smooth()});if(v.phase==="count")cuenta(v);llega(v)}
  draw();window.car?.say(pv,v)}
 // sonidos y fiesta al cambiar de momento
@@ -107,7 +107,7 @@ function llega(v){$("fiesta").innerHTML="";const p=v.players.find(q=>q.id===me);
  else if(v.phase==="end"){son("gana",[60,60,60,60,200]);palomitas(50);const k=v.code+v.take+v.players.length;if(T.end!==k){T.end=k;T.rec=0;if(v.solo){const bk=v.cfg.lv===2?"best":"best"+v.cfg.lv,b=store.get(bk,0),x=v.players[0]?.pts||0;T.rec=x>b;T.best=Math.max(b,x);store.set(bk,T.best)}else if(v.players[0]?.id===me)store.set("wins",store.get("wins",0)+1)}}}
 function cuenta(v){const end=pc()+Math.max(0,v.cd);let last=9;const f=()=>{if(V?.phase!=="count")return;const r=Math.max(0,end-pc()),n=Math.min(3,Math.ceil(r/900))||1;if(n!==last){last=n;$("cuenta").firstChild.textContent=n;son("bip",20)}if(!calm())$("cuenta").style.setProperty("--a",360*(1-(r%900)/900)+"deg");requestAnimationFrame(f)};f()}
 function submit(auto){if(!V||V.phase!=="play"||T.fin||!T.t0)return;const v=$("aIn").value.trim();if(!v&&!auto)return;T.fin=true;send({t:"ans",take:V.take,v,ms:Math.round(pc()-T.t0)});$("aIn").blur();if(v)son("envia",30);draw()}
-setInterval(()=>{if(!V||V.phase!=="play")return;const lim=V.cfg.secs*1000,k=T.t0?Math.max(0,1-(pc()-T.t0)/lim):1;$("tiempo").firstChild.style.transform=`scaleX(${calm()?Math.ceil(k*5)/5:k})`;$("tiempo").classList.toggle("poco",k<.25);$("pista").hidden=!V.hint||k>.5||$("answer").hidden;$("pista").textContent=V.hint||"";zoom();$("vale").textContent=calm()?"Cuanto antes, más puntos":Math.round(500+500*k)+" puntos";if(T.t0&&k===0)submit(true)},100);
+setInterval(()=>{if(!V||V.phase!=="play")return;const lim=V.cfg.secs*1000,k=T.t0?Math.max(0,1-(pc()-T.t0)/lim):1;$("tiempo").firstChild.style.transform=`scaleX(${calm()?Math.ceil(k*5)/5:k})`;$("tiempo").classList.toggle("poco",k<.25);$("pista").hidden=!V.hint||k>.5||$("answer").hidden;$("pista").textContent=V.hint?"Pista: "+V.hint:"";zoom();{const s=Math.ceil(k*V.cfg.secs);$("vale").textContent=s+(s===1?" segundo":" segundos")}if(T.t0&&k===0)submit(true)},100);
 $("cover").innerHTML=Array.from({length:22},(_,i)=>`<i style="--h:${22+Math.round(58*Math.abs(Math.sin(i*1.7+1)))}%;--t:${(.28+.37*Math.abs(Math.cos(i*2.3))).toFixed(2)}s"></i>`).join("");
 
 // en Difícil el fotograma empieza ampliado en un punto, el mismo para todos, y se va abriendo
