@@ -34,7 +34,7 @@ $("name").value=store.get("name","");$("name").oninput=()=>store.set("name",$("n
 
 /* ---------- elegir juego ---------- */
 const POS=[{k:"mix",t:"Mezcla de cine",d:"Música y fotogramas, a ver qué toca",c:"#ffcb3d",m:2},{k:"music",t:"Bandas sonoras",d:"Suena la música y dices la película",c:"#ff9d8a",m:7},{k:"img",t:"Fotogramas",d:"Una imagen, una película",c:"#a9b4ff",m:8},{k:"songs",t:"Canciones",d:"Di cómo se llama la canción",c:"#e3c8ff",m:6}];
-const cfg0=()=>({...DEF,...store.get("cfg",{})}),posOf=c=>POS.find(p=>c.mode==="songs"?p.k==="songs":p.k===c.clue)||POS[0];
+const cfg0=()=>({...DEF,...store.get("cfg",{})}),posOf=c=>POS.find(p=>c.mode!=="cine"?p.k===c.mode:p.k===c.clue)||POS[0];
 // se elige cartel y dificultad, y se confirma con el botón de abajo; se recuerda lo de la última vez
 let after=null,sel=null;function pickGame(txt,f){after=f;sel={...(S?S.cfg:cfg0())};$("bPick").innerHTML=ico(S?"bien":"play")+txt;show("pick");pinta()}
 $("posters").innerHTML=POS.map((p,i)=>`<button class="poster" style="--p:${p.c}" data-p="${i}">${mono(p.m)}<b>${p.t}</b><span>${p.d}</span></button>`).join("");
@@ -80,7 +80,7 @@ function room(){const h=role==="host",v=V,n=v.players.length,p=posOf(v.cfg);
 $("pase").onclick=()=>pickGame("Listo",()=>{show("room");pub()});
 $("bStart").onclick=()=>startGame();
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||role!=="host"||!S)return;const k=b.closest(".palanca")?.dataset.k;
- if(k){const v=b.dataset.v;S.cfg[k]=k==="lang"?v:+v;if(k==="plays"){if(+v)addPlayer("host",myName(),myCh());else S.players=S.players.filter(p=>p.id!=="host")}}
+ if(k){const v=b.dataset.v;S.cfg[k]=k==="lang"||k==="clue"?v:+v;if(k==="plays"){if(+v)addPlayer("host",myName(),myCh());else S.players=S.players.filter(p=>p.id!=="host")}}
  else if(b.dataset.d){const d=+b.dataset.d,a=S.cfg.decs;S.cfg.decs=a.includes(d)?a.filter(x=>x!==d):[...a,d].sort()}else return;store.set("cfg",S.cfg);pub()});
 document.addEventListener("click",async e=>{const b=e.target.closest(".share");if(!b)return;const u=link(V.code);try{if(navigator.share){await navigator.share({title:"Último Fotograma",text:"Te guardo butaca en la sala "+V.code,url:u});return}}catch(x){if(x.name==="AbortError")return}try{await navigator.clipboard.writeText(u);b.textContent="Enlace copiado"}catch{note(u)}});
 
@@ -142,7 +142,7 @@ function draw(){const v=V;if(!v||v.phase==="lobby")return;const h=role==="host",
  $("salaG").hidden=rev||fuera;if(!$("salaG").hidden)sala($("salaG"),v.players,q=>q.out?["","",1]:ph==="play"?(q.fin?["mano feliz","✓"]:["mira",""]):ph==="load"&&(img||v.cfg.far)?[q.rdy?"feliz":"",q.rdy?"✓":""]:ph==="ready"&&v.cfg.far?["feliz",q.snd?"♪":""]:["feliz",""]);
  // resultado
  $("fallo").hidden=!rev;if(rev){const x=v.item;$("fallo").innerHTML=`<div class="entrada"><b>${esc(x.t)}</b><span>${x.f?esc(x.f)+", de ":""}${x.by?esc(x.by.join(", "))+". ":""}${+x.y}</span></div>`+(inn?`<p class="nota">${p.ok?"¡La tienes! +"+p.gain:p.ans?"No era esa":"Se acabó el tiempo"}${p.ok&&p.run>1?`<small>${p.run} seguidas</small>`:""}</p>`:"")+(v.solo?`<div class="yo1">${mono(p.ch,p.ok?"feliz mano":"triste")}</div>`:"");
-  if(inn){const i=got.indexOf(x.t);if(p.ok&&i<0){got.push(x.t);T.add=x.t;store.set("got",got);const u=CH.find(c=>c.need===got.length);if(u)note("¡Personaje nuevo! Ya puedes jugar con "+u.n)}else if(!p.ok&&i>=0&&T.add===x.t){got.splice(i,1);store.set("got",got)}}}else T.add="";
+  if(inn){const x={t:clave(v.item.t,v.cfg.mode)},i=got.indexOf(x.t);if(p.ok&&i<0){got.push(x.t);T.add=x.t;store.set("got",got);const u=CH.find(c=>c.need===got.length);if(u)note("¡Personaje nuevo! Ya puedes jugar con "+u.n)}else if(!p.ok&&i>=0&&T.add===x.t){got.splice(i,1);store.set("got",got)}}}else T.add="";
  $("tabla").hidden=!(rev&&!v.solo||fuera&&!v.solo);if(!$("tabla").hidden)tabla(v);
  $("fuera").hidden=ph!=="knock";if(ph==="knock"){const k=v.take+"k"+v.tie;if($("fuera").dataset.k!==k){$("fuera").dataset.k=k;const q=v.players.find(q=>q.name===v.last);$("fuera").innerHTML=v.tie?`<h2>Empate en el último puesto</h2><p>Una ronda más para desempatar.</p>`:`<h2>${q?.id===me?"Te quedas sin butaca":esc(v.last)+", a la calle"}</h2>${mono(q?.ch||0,"triste echa")}`}}else $("fuera").dataset.k="";
  $("podio").hidden=ph!=="end";if(ph==="end"){const w=v.players;$("podio").innerHTML=v.solo?`<div style="width:150px;margin:auto">${mono(w[0].ch,"feliz mano")}</div><h2>${w[0].pts} puntos</h2><p>${T.rec?"¡Récord nuevo":"Tu récord"} en ${NIV[v.cfg.lv].n}${T.rec?"!":": "+T.best+" puntos."} Tienes ${got.length} títulos en tu cartelera.</p>`:`<h2>${w[0].id===me?"¡La sala es tuya!":"Gana "+esc(w[0].name)}</h2><div class="gr">${[1,0,2].map(i=>w[i]?`<div class="po"><span>${esc(w[i].name)}</span>${mono(w[i].ch,i?"":"feliz mano")}<div style="height:${[104,72,50][i]}px">${i+1}</div></div>`:"").join("")}</div>`}
