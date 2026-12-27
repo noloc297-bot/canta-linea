@@ -60,8 +60,11 @@ aviso=()=>{const r=$("riesgo"),v=V,p=v&&jug(v,me),act=v?.phase==="play"&&!T.fin&
   else if(R.includes(me))t=v.cfg.duel?"¡Acierta o vas al duelo!":"¡Acierta o te vas fuera!"}
  r.hidden=!t;if(r.textContent!==t)r.textContent=t;r.classList.toggle("ya",ya)};
 
-/* tocar una sugerencia ya la envía */
-$("sug").onclick=e=>{const b=e.target.closest("button");if(b){$("aIn").value=b.textContent;lock();$("sug").innerHTML="";submit()}};
+/* sin ayudas: ni títulos sugeridos al escribir ni pista de letras */
+sug=()=>{$("sug").innerHTML=""};
+{const antes=view;view=()=>({...antes(),hint:""})}
+{const p=document.querySelector('#dAj [data-k="help"]');p.previousElementSibling.remove();p.remove()}
+{const antes=pinta;pinta=()=>{antes();const n=$("nivTxt");n.textContent=n.textContent.replace(/,? y una pista a mitad de tiempo/,"").replace(" y sin sugerencias","").replace("Sin sugerencias y con","Con")}}
 
 /* «No la sé» para todos: si nadie más la busca, la ronda acaba antes */
 {const antes=ctl;ctl=()=>{antes();const v=V,p=v&&jug(v,me),c=$("ctl");if(v?.phase==="play"&&!v.solo&&!T.fin&&T.t0&&enDuelo(v,p)&&!p.out){c.hidden=false;const k="rindo"+v.take;if(c.dataset.k!==k){c.dataset.k=k;c.innerHTML=`<button class="btn bl sec" data-q="rindo">No la sé</button>`}}}}
