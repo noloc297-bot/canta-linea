@@ -6,14 +6,14 @@ const enSala=()=>role==="host"?S?.sala:V?.sala&&V.code;
 
 /* ---------- el que lleva la sala se la pasa a otro ---------- */
 const heredero=()=>role==="host"&&S?.sala?S.players.filter(p=>p.on&&p.id!=="host"&&conns.get(p.id)?.open).sort((a,b)=>(a.out?1:0)-(b.out?1:0))[0]:null;
-function cede(){const h=heredero();if(!h)return;const s=salaDe(S.sala);if(S.pend){cobra(s);guardaSalas()}
+function paquete(h){const s=salaDe(S.sala);
  const o=JSON.parse(JSON.stringify({S,cur})),N=o.S,cambia=id=>id===h.id?"host":id;
  if(N.duel?.includes("host")){N.duel=null;if(N.secs0){N.cfg.secs=N.secs0;N.secs0=0}}
  N.players=N.players.filter(p=>p.id!=="host");N.players.forEach(p=>p.id=cambia(p.id));
  for(const k of["duel","mudos","fuera"])if(N[k])N[k]=N[k].filter(id=>id!=="host").map(cambia);
  N.votos=Object.fromEntries(Object.entries(N.votos||{}).filter(([k])=>k!=="host").map(([k,v])=>[cambia(k),cambia(v)]));
  N.cfg.plays=1;N.when=Date.now();if(N.phase!=="lobby"&&N.phase!=="end"&&N.players.filter(p=>!p.out).length<2)N.phase="end";
- try{conns.get(h.id).send({t:"state",hereda:{o,j:s?.j,de:myName()}})}catch{}store.set("room",null)}
+ return{o,j:s?.j,de:myName()}}function cede(){const h=heredero();if(!h)return;if(S.pend){cobra(salaDe(S.sala));guardaSalas()}try{conns.get(h.id).send({t:"state",hereda:paquete(h)})}catch{}store.set("room",null)}
 {const antes=take;take=v=>{if(!v.hereda)return antes(v);if(role!=="guest")return;const{o,j,de}=v.hereda,c=o.S.code,p=peer;clearTimeout(retry);yt.pause();
  juntaSala({c,j});role=null;conn=peer=null;S=V=null;p?.destroy();net("Ahora la sala la llevas tú…");const k=++intento;
  setTimeout(()=>{if(k!==intento||role)return;host(c,o);note(corto(de,16)+" se ha ido. Ahora llevas tú la sala.")},1100)}}
