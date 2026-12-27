@@ -8,10 +8,10 @@ const corto=(x,n)=>String(x??"").replace(/\s+/g," ").trim().slice(0,n);
 function juntaSala(o){if(!o||!/^[A-Z]{5}$/.test(o.c))return false;let s=salaDe(o.c),cambia=false;if(!s){s={c:o.c,n:"",nt:0,t:entero(o.t)?+o.t:Date.now(),j:{}};salas.push(s);cambia=true}
  if(corto(o.n,20)&&+o.nt>s.nt){s.n=corto(o.n,20);s.nt=Math.min(+o.nt,Date.now()+864e5);cambia=true}
  for(const[id,p]of Object.entries(o.j||{}).slice(0,80)){if(!/^[a-z0-9]{4,20}$/.test(id)||!p||typeof p!=="object")continue;const q=s.j[id]||(cambia=true,s.j[id]={n:"Jugador",ch:0,t:0,xp:0,w:0,g:0});
-  for(const k of["xp","w","g"])if(entero(p[k])>q[k]){q[k]=entero(p[k]);cambia=true}
+  if(+p.f>(q.f||0)){q.f=+p.f;cambia=true}for(const k of["xp","w","g"])if(entero(p[k])>q[k]){q[k]=entero(p[k]);cambia=true}
   if(+p.t>q.t&&corto(p.n,20)){q.n=corto(p.n,20);q.ch=CH[p.ch]?+p.ch:0;q.t=+p.t;cambia=true}}
  if(cambia)guardaSalas();return cambia}
-const orden=s=>Object.entries(s.j).map(([id,p])=>({id,...p})).sort((a,b)=>b.xp-a.xp||b.w-a.w||a.t-b.t);
+const ido=p=>p.f>0&&p.f>=p.t,orden=s=>Object.entries(s.j).filter(([,p])=>!ido(p)).map(([id,p])=>({id,...p})).sort((a,b)=>b.xp-a.xp||b.w-a.w||a.t-b.t);
 
 /* ---------- el anfitrión apunta la experiencia de la sala ---------- */
 let prox=null;const suId=id=>id==="host"?pid:id;
@@ -26,7 +26,7 @@ function cobra(s){for(const[id,x]of S.pend||[])if(s?.j[id])s.j[id].xp+=x;S.pend=
 {const antes=onMsg;onMsg=(id,m)=>{if(m?.t==="sala"){if(S?.sala&&juntaSala({c:S.sala,n:m.n,nt:m.nt,j:m.j}))pub();return}antes(id,m)}}
 {const antes=take;take=v=>{if(v.sala&&role==="guest"){juntaSala({c:v.code,n:v.sala.n,nt:v.sala.nt,j:v.sala.j});const s=salaDe(v.code);if(s&&v.sala.j){s.t=Date.now();guardaSalas();
   // si mi copia lleva algo que el anfitrión no tiene, se la paso
-  if(s.nt>v.sala.nt||Object.entries(s.j).some(([id,p])=>{const q=v.sala.j[id];return!q||["xp","w","g"].some(k=>p[k]>(q[k]||0))}))send({t:"sala",take:v.take,n:s.n,nt:s.nt,j:s.j})}}
+  if(s.nt>v.sala.nt||Object.entries(s.j).some(([id,p])=>{const q=v.sala.j[id];return!q||["xp","w","g","f"].some(k=>p[k]>(q[k]||0))}))send({t:"sala",take:v.take,n:s.n,nt:s.nt,j:s.j})}}
  antes(v)}}
 
 /* ---------- abrir: si ya hay alguien dentro se entra; si no, la abres tú ---------- */
